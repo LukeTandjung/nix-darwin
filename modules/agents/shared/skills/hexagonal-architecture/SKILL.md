@@ -46,9 +46,12 @@ tests/                        pure, port-fixture, and real-Postgres tests
    exact across the workspace, while shaping each module's types for its own job
    instead of sharing one god-struct or leaking wire DTOs inward.
 3. **Earn every inner layer.** Extract pure branching rules to `core/`; omit
-   `decide*` wrappers when no rule branches. Add `ports/` only for genuine
-   multi-implementation boundaries, external/paid API stubs, or cross-service
-   callbacks—not 1-to-1 pass-through wrappers over single-implementation SQL.
+   `decide*` wrappers when no rule branches. Add `ports/` (and in Effect, a
+   `Context.Service` tag) only for genuine multi-implementation boundaries,
+   stateful/stubbable runtime capabilities, or cross-service callbacks—not
+   1-to-1 pass-through wrappers over plain functions or single-implementation
+   SQL. Whenever a module declares a `Context.Service`, that tag lives in
+   `ports/` and its `Layer` lives in `adapters/`.
 4. **Core is pure.** Time, IDs, permissions, and runtime facts arrive as explicit
    data. Pure in-process libraries need no ceremonial ports or adapters.
 5. **Top-level `app/` is the composition root.** Modules export cohesive

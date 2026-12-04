@@ -43,6 +43,7 @@ repo-root/
         └── <mechanism>/
             ├── index.ts        # clean technical capability API
             ├── core/           # [optional] pure config schemas, wire parsers, backoff math
+            ├── ports/          # [optional] capability contract when exposing a Context.Service
             ├── adapters/       # SDK client, DB pool, rate limiter, telemetry, queue driver
             └── tests/
 ```
@@ -89,6 +90,7 @@ repo-root/
             ├── Cargo.toml
             ├── src/
             │   ├── lib.rs
+            │   ├── ports/      # [optional]
             │   └── adapters/
             └── tests/
 ```
@@ -101,7 +103,7 @@ repo-root/
 | `bin/` + `app/` (Rank 0) | Process entrypoints & single composition root | Entry files, route/worker mounts, cross-service bridges | Domain rules, raw SQL queries |
 | `services/*` (Rank 1) | Isolated user-facing features & background workers | `core`, optional `ports`, `adapters`, `app`, optional `http`/`queue`/`workflows`, `tests` | Imports from sibling `services/*` |
 | `domain/*` (Rank 2) | Deep, caller-agnostic domain capabilities | `core`, optional `ports`/`adapters`/`app`, rare `workflows`, `tests` | `http/`, `queue/`, product-surface policies |
-| `platform/*` (Rank 3) | Technical plumbing & vendor wrappers | Optional `core`, `adapters`, `tests` | `app/`, `http/`, `queue/`, `workflows/`, domain concepts |
+| `platform/*` (Rank 3) | Technical plumbing & vendor wrappers | Optional `core`, optional `ports`, `adapters`, `tests` | `app/`, `http/`, `queue/`, `workflows/`, domain concepts |
 
 ## Folder hygiene and barrel safety
 

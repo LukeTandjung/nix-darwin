@@ -158,12 +158,13 @@ module app/ use case --requires--> ports/InvoiceSession
                                    Rank 0 app/ (composition root)
 ```
 
-- **Port -> adapter:** declare the tag in `ports/` when an external runtime
-  capability, paid/network stub, multi-provider boundary, or sibling-service
-  callback is needed; implement it in `adapters/`; select the Layer in Rank 0
-  `app/`.
-- **Shared `domain/*` and `platform/*` modules:** export plain functions, types,
-  and adapter Layers directly from their root `index.ts` barrel. Do **not** invent
+- **Port -> adapter (all ranks):** every `Context.Service` tag across `services/*`,
+  `domain/*`, and `platform/*` lives in `ports/` (`@<module>/ports/<Capability>`)
+  and its `Layer` lives in `adapters/` (selected in Rank 0 `app/`). Never declare
+  a `Context.Service` inside `adapters/`.
+- **Shared `domain/*` and `platform/*` modules without a new service tag:** export
+  plain functions, types, `Config` schemas, and upstream-tag `Layer`s directly from
+  their root `index.ts` barrel (`core/` + `adapters/`, no `ports/`). Do **not** invent
   `api/InvoiceApi` `Context.Service` facades or per-module `impl/` folders just
   to call another in-process module.
 - **App -> core:** ordinary pure function calls, never services or Layers.

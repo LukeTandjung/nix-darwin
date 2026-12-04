@@ -26,8 +26,8 @@ the [Effect recipes](typescript-effect.md).
   decodes external input, calls `app/`, and maps results/failures to wire output.
 - **Use case (`app/`):** orchestration that loads facts, asks `core/` to decide
   when rules branch, invokes `ports/` or `adapters/`, and owns recovery policy.
-- **Port (`ports/`):** an application-owned contract for an external, stubbable,
-  or cross-service capability.
+- **Port (`ports/`):** a capability contract (`Context.Service` tag or Rust trait)
+  for an external, stateful/stubbable, multi-provider, or cross-service boundary.
 - **Adapter (`adapters/`):** concrete I/O implementation (SQL/ORM, HTTP client,
   outbound queue producer/outbox writer, or in-memory test fixture).
 - **Composition root (Rank 0 `app/`):** process-level wiring that mounts inbound
@@ -116,13 +116,22 @@ request + loaded facts + runtime values
 
 ```text
 Multiple implementations, paid/external API stub,  -> port in ports/ + impls in adapters/
-sibling-service callback, or rich app unit fixture?
+stateful runtime capability, sibling callback,
+or rich app unit fixture?
 
-Module-owned SQL tested against real Postgres,     -> concrete functions/Layer in adapters/
-or shared Rank 2/3 module (`domain/*`, `platform/*`)?  (no pass-through port needed)
+Module-owned SQL tested against real Postgres,     -> concrete functions or upstream-tag
+or stateless Rank 2/3 helper (`domain/*`, `platform/*`)?  Layer in adapters/ (no Context.Service / trait)
 
 Pure in-process library (parser, math, codec)?     -> import directly in the owning layer
 ```
+
+- **In Effect, "no port for nothing" gates whether you declare a `Context.Service` at all:**
+  plain `Effect` functions, `Config` schemas, and `Layer`s providing upstream tags
+  (`HttpClient`, `Logger`) live in `core/` or `adapters/` with **no `ports/` folder**.
+  Once any module (`services/*`, `domain/*`, or `platform/*`) declares a
+  `Context.Service`, Effect has already split contract from implementation—the
+  `Context.Service` tag **always** lives in `ports/` and its `Layer` **always**
+  lives in `adapters/`, never mixed together in `adapters/`.
 
 - Bundle port methods by cohesive capability; avoid both one-method tags and god ports.
 - Describe absence, ordering, limits, consistency, conflicts, and replay guarantees.
