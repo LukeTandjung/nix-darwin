@@ -11,23 +11,22 @@
     let
       cfg = config.programs.battlenet-umu;
       json = pkgs.formats.json { };
-      instawow = pkgs.instawow.override {
-        python3 = pkgs.python3.override {
-          packageOverrides = _: previous: {
-            aiohttp-client-cache = previous.aiohttp-client-cache.overridePythonAttrs (old: {
-              # Upstream test fixes for aiohttp 3.14 and pytest 9.1.
-              patches = (old.patches or [ ]) ++ [
-                (pkgs.fetchpatch {
-                  url = "https://github.com/requests-cache/aiohttp-client-cache/commit/6fdc8b3f4ed318f0a0b42f8906884b99e7a70d38.patch";
-                  hash = "sha256-7eKT1hyGh5lExHWqyZmkFz9swmC6kFCdTYCZPFGhM44=";
-                })
-                (pkgs.fetchpatch {
-                  url = "https://github.com/requests-cache/aiohttp-client-cache/commit/db7910effe01650a0ca16af0f528ca01445bebcf.patch";
-                  hash = "sha256-3E9Wmqo4EbfzC46zjyUecmNW1wsPoRp6XZc2RxSnAkA=";
-                })
-              ];
-            });
-          };
+      instawow = pkgs.stdenvNoCC.mkDerivation {
+        pname = "instawow";
+        version = "7.3.1";
+        src = pkgs.fetchurl {
+          url = "https://github.com/layday/instawow/releases/download/v7.3.1/instawow-cli-7.3.1-x86_64-unknown-linux-gnu.zip";
+          hash = "sha256-bNYQvlmdGODDqjVNZAWKqksUULCbnPZ6gP1b30Jm3y8=";
+        };
+        nativeBuildInputs = [ pkgs.unzip ];
+        installPhase = ''
+          runHook preInstall
+          install -Dm755 instawow "$out/bin/instawow"
+          runHook postInstall
+        '';
+        meta = {
+          mainProgram = "instawow";
+          sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
         };
       };
 
@@ -300,6 +299,20 @@
             path = "Program Files (x86)/World of Warcraft/_forever_/Wow.exe";
           }
         ];
+        addons = {
+          enable = true;
+          versions = [
+            {
+              name = "forever";
+              addonDir = "Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns";
+              flavour = "forever_classic";
+              addons = [
+                "github:fitzforge/polestar"
+                "github:Questie/Questie"
+              ];
+            }
+          ];
+        };
       };
     };
 }

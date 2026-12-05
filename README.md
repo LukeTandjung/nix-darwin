@@ -15,6 +15,12 @@ Not only did I choose to rice my NixOS setup, I also decided to undo the billion
 To install, you need Nix and nix-darwin. Clone the repo and symlink appropriately.
 For example, if you clone to `~/nix-darwin`, create the symlink `/etc/nix-darwin -> ~/nix-darwin`.
 
+### WoW Forever addons
+
+Polestar and Questie are declared in `modules/applications/battlenet-umu/default.nix` and installed from their official GitHub releases. Questie's bundle includes QuestieDB. On NixOS, `wow-addon-sync.service` reconciles the declared addons; run `sync-addons forever` to reconcile them manually.
+
+---
+
 ### Manual Steps (Fresh NixOS Install)
 
 Assumes `flake.nix` and `modules/hosts/Lukes-Um790.nix` are already configured in the repo.

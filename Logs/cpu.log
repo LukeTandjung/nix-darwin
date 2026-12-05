@@ -1,0 +1,6 @@
+11/28 21:53:04.029  vendor: AuthenticAMD
+11/28 21:53:04.029  branding: AMD Ryzen 9 8945HX with Radeon Graphics        
+11/28 21:53:04.029  features: lahf64 cmpxchg16b sse sse2 sse3 ssse3 sse41 sse42 avx avx2 avx512f aesni clmul sha rdrand 
+11/28 21:53:04.029  sockets: 1
+11/28 21:53:04.029  cores: 16
+11/28 21:53:04.029  threads: 32
