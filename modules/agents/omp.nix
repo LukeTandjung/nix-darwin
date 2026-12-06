@@ -247,7 +247,7 @@ flake@{ inputs, ... }:
         enable = true;
 
         settings = {
-          modelRoles.default = "kimi-code/k3.1-pro-highspeed";
+          modelRoles.default = "llama.cpp/qwen4-35b-a3b";
           defaultThinkingLevel = "low";
           theme.dark = "dark";
           compaction = {

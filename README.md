@@ -21,6 +21,23 @@ Polestar and Questie are declared in `modules/applications/battlenet-umu/default
 
 ---
 
+### Local Qwen4 inference and Tailscale
+
+On `Lukes-Um790`, `basalt-qwen4.service` serves `qwen4-35b-a3b` at `http://127.0.0.1:8080/v1`. It uses the pinned Basalt NVFP4 build with DFlash2, host-backed INT8 KV, a 512K-token context limit and one active session. The PLE table and cold model state use system RAM. One conversation checkpoint is retained for prefix reuse. OMP uses its auto-discovered `llama.cpp/qwen4-35b-a3b` provider for this endpoint; despite that provider label, the server is Basalt.
+
+The previous Swift model remains available as `local-ninfer/swift-1.5`, but `ninfer.service` is disabled so it cannot consume VRAM alongside Qwen4. For a temporary rollback, run:
+
+```bash
+sudo systemctl stop basalt-qwen4.service
+sudo systemctl start ninfer.service
+```
+
+Stop `ninfer.service` and start `basalt-qwen4.service` to switch back. To make either model the boot default, change their `wantedBy` settings in `modules/services/llm.nix`.
+
+`tailscale-qwen4-proxy.service` advertises the Basalt API through node-level Tailscale Serve over tailnet-only HTTPS. It does not enable Funnel or open a router port. After authenticating with `sudo tailscale up`, enable HTTPS Serve in the tailnet and share the `Lukes-Um790` device or tailnet access with the intended friend. Use `tailscale serve status` to inspect the endpoint.
+
+---
+
 ### Manual Steps (Fresh NixOS Install)
 
 Assumes `flake.nix` and `modules/hosts/Lukes-Um790.nix` are already configured in the repo.

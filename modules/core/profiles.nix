@@ -37,6 +37,7 @@
     valent
     kew
     llm
+    tailscale
   ];
   modules.darwin.default.imports = with config.modules.darwin; [
     hjem

@@ -69,11 +69,108 @@ let
         mainProgram = "ninfer";
       };
     };
+
+  basaltPackage =
+    {
+      lib,
+      gcc14Stdenv,
+      fetchFromGitHub,
+      cmake,
+      ninja,
+      pkg-config,
+      cudaPackages_13_1,
+      python3,
+      ffmpeg,
+      makeWrapper,
+    }:
+    let
+      cuda = cudaPackages_13_1;
+      pythonEnv = python3.withPackages (
+        packages: with packages; [
+          jinja2
+          markupsafe
+          numpy
+          pillow
+          psutil
+          pypdf
+          pyyaml
+          regex
+          tqdm
+        ]
+      );
+    in
+    gcc14Stdenv.mkDerivation {
+      pname = "basalt-qwen4";
+      version = "0.6.2-unstable-2026-12-05";
+      src = fetchFromGitHub {
+        owner = "Maxrio9";
+        repo = "basalt";
+        rev = "96d5198dce32ed8c315bca29c5dfb467d818a5bc";
+        hash = "sha256-EbMBKdgHcsOuZiw78+UuzfGwldB1ngoDEs7MrS6kKtQ=";
+      };
+      nativeBuildInputs = [
+        cmake
+        ninja
+        pkg-config
+        cuda.cuda_nvcc
+        makeWrapper
+      ];
+      buildInputs = [
+        cuda.cuda_cudart
+        cuda.cccl
+        cuda.cuda_nvtx
+        cuda.libcublas
+        ffmpeg
+      ];
+      cmakeFlags = [
+        "-DCMAKE_BUILD_TYPE=Release"
+        "-DCMAKE_CUDA_ARCHITECTURES=120"
+        "-DCMAKE_CUDA_HOST_COMPILER=${gcc14Stdenv.cc}/bin/g++"
+        "-DBASALT_MODELS=qwen4exp"
+        "-DBUILD_TESTING=OFF"
+      ];
+      enableParallelBuilding = true;
+      # Basalt locates its Python server, tools and profiles relative to bin/.
+      installPhase = ''
+        runHook preInstall
+        install -Dm755 ../bin/basalt $out/bin/basalt
+        install -Dm755 ../bin/basalt-vision $out/bin/basalt-vision
+        cp -r ../serve ../tools ../data $out/
+        mkdir -p $out/share/licenses/basalt $out/.venv/bin
+        install -m644 ../LICENSE ../THIRD_PARTY_LICENSES $out/share/licenses/basalt/
+
+        ln -s ${pythonEnv}/bin/python $out/.venv/bin/python
+        ln -s ${pythonEnv}/bin/python3 $out/.venv/bin/python3
+        for program in "$out"/bin/*; do
+          wrapProgram "$program" --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ ffmpeg ]}:/run/opengl-driver/lib
+        done
+        runHook postInstall
+      '';
+      meta = {
+        description = "Pinned RTX 5090 Basalt inference engine for Qwen4 NVFP4";
+        homepage = "https://github.com/Maxrio9/basalt";
+        license = lib.licenses.mit;
+        platforms = [ "x86_64-linux" ];
+        mainProgram = "basalt";
+      };
+    };
 in
 {
-  modules.nixos.llm = { config, lib, pkgs, ... }:
+  modules.nixos.llm =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       ninfer = pkgs.callPackage ninferPackage { };
+      basalt = pkgs.callPackage basaltPackage { };
+      qwen4Model = pkgs.fetchurl {
+        name = "Qwen4-35B-A3B-NVFP4.basalt";
+        url = "https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/resolve/85d2c8607ef80f00d4f6e3a49c6d37ea695e0b1f/Qwen4-35B-A3B-NVFP4.basalt";
+        sha256 = "40f7b2c0449eef1bc0d4002776a88d307df57a3ed9e11b0bddf198e9a153dee9";
+      };
       # PaddleOCR-VL still uses llama.cpp; NInfer remains the text-only server.
       llamaCpp =
         (pkgs.llama-cpp.override {
@@ -104,6 +201,7 @@ in
     lib.mkIf (config.networking.hostName == "Lukes-Um790") {
       environment.systemPackages = [
         ninfer
+        basalt
         llamaCpp
       ];
 
@@ -121,7 +219,65 @@ in
         "d /var/lib/llm 0750 llm llm -"
         "d /var/lib/llm/models 0750 llm llm -"
         "d /var/lib/llm/models/paddleocr-vl-1.6 0750 llm llm -"
+        "d /var/lib/llm/.cache 0750 llm llm -"
+        "d /var/lib/llm/.cache/basalt 0750 llm llm -"
       ];
+
+      # Swift remains defined below for rollback, but only one large model may
+      # occupy the RTX 5090. Qwen4 is the active local text model.
+      systemd.services.basalt-qwen4 = {
+        description = "Qwen4 35B A3B NVFP4 DFlash2 Basalt server";
+        wantedBy = [ "multi-user.target" ];
+        wants = [ "nvidia-persistenced.service" ];
+        after = [
+          "network.target"
+          "nvidia-persistenced.service"
+        ];
+        environment = {
+          CUDA_DEVICE_ORDER = "PCI_BUS_ID";
+          CUDA_VISIBLE_DEVICES = "0";
+          HOME = "/var/lib/llm";
+          PYTHONUNBUFFERED = "1";
+        };
+
+        serviceConfig = {
+          Type = "simple";
+          User = "llm";
+          Group = "llm";
+          WorkingDirectory = "/var/lib/llm";
+          # PLE, host-backed KV and expert spill use RAM; retain OS headroom.
+          MemoryHigh = "48G";
+          MemoryMax = "54G";
+          MemorySwapMax = 0;
+          LimitMEMLOCK = "infinity";
+          NoNewPrivileges = true;
+          ProtectSystem = "strict";
+          ProtectHome = true;
+          ReadWritePaths = "/var/lib/llm";
+          PrivateTmp = true;
+          PrivateDevices = false;
+          PrivateNetwork = false;
+          ExecStart = lib.concatStringsSep " " [
+            "${basalt}/bin/basalt"
+            "serve --model ${qwen4Model}"
+            "--host 127.0.0.1 --port 8080 --alias qwen4-35b-a3b"
+            "--allowed-host lukes-um790.tailb693f5.ts.net"
+            "--gpu 0"
+            "--expert-profile ${basalt}/data/profiles/qwen4exp-40x256.prof"
+            "--resident-experts"
+            "--kv int8 --kv-resident 20480"
+            "--ple-io ram"
+            "--prompt-cache 1"
+            "--max-context 524288 --max-running 1"
+            "--vram-reserve-mib 6144 --ram-reserve-mib 8192"
+            "--spec 8 --drafter dflash2-nvfp4"
+            "--exp df2_max_t=8,df2_solo_policy=0"
+          ];
+          Restart = "on-failure";
+          RestartSec = 10;
+          TimeoutStopSec = 120;
+        };
+      };
 
       systemd.services.paddle-ocr = {
         description = "PaddleOCR-VL 1.6 OpenAI-compatible vision server";
@@ -166,7 +322,8 @@ in
 
       systemd.services.ninfer = {
         description = "Swift-1.5 NInfer OpenAI-compatible inference server";
-        wantedBy = [ "multi-user.target" ];
+        # Keep this service available for manual rollback without competing for VRAM.
+        wantedBy = lib.mkForce [ ];
         wants = [ "nvidia-persistenced.service" ];
         after = [
           "network.target"
