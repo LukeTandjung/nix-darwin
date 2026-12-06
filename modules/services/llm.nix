@@ -1,4 +1,4 @@
-{ ... }:
+{ inputs, ... }:
 let
   ninferPackage =
     {
@@ -166,6 +166,7 @@ in
     let
       ninfer = pkgs.callPackage ninferPackage { };
       basalt = pkgs.callPackage basaltPackage { };
+      modelSwitch = inputs.dms-model-switcher.packages.${pkgs.stdenv.hostPlatform.system}.model-switch;
       qwen4Model = pkgs.fetchurl {
         name = "Qwen4-35B-A3B-NVFP4.basalt";
         url = "https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/resolve/85d2c8607ef80f00d4f6e3a49c6d37ea695e0b1f/Qwen4-35B-A3B-NVFP4.basalt";
@@ -202,6 +203,7 @@ in
       environment.systemPackages = [
         ninfer
         basalt
+        modelSwitch
         llamaCpp
       ];
 
@@ -227,7 +229,8 @@ in
       # occupy the RTX 5090. Qwen4 is the active local text model.
       systemd.services.basalt-qwen4 = {
         description = "Qwen4 35B A3B NVFP4 DFlash2 Basalt server";
-        wantedBy = [ "multi-user.target" ];
+        # Started explicitly through model-switch; Off persists across reboots.
+        wantedBy = lib.mkForce [ ];
         wants = [ "nvidia-persistenced.service" ];
         after = [
           "network.target"
@@ -356,7 +359,7 @@ in
             "${model}"
             "--host 127.0.0.1 --port 8080"
             "--model-id swift-1.5"
-            "--max-context 262144 --kv-capacity 262144"
+            "--max-context 65536 --kv-capacity 65536"
             "--max-concurrency 1 --max-pending-requests 1"
             "--prefill-chunk 1024 --kv-dtype nvfp4"
             "--host-context-mib 8192 --device-state-slots 0"

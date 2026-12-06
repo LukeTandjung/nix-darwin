@@ -328,7 +328,7 @@ flake@{ inputs, ... }:
                   "name": "Swift-1.5 27B Uncensored (Local NVFP4 DFlash2)",
                   "reasoning": true,
                   "input": ["text"],
-                  "contextWindow": 262144,
+                  "contextWindow": 65536,
                   "maxTokens": 32768,
                   "thinking": {
                     "mode": "effort",

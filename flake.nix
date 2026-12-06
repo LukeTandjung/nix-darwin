@@ -75,6 +75,10 @@
       url = "github:LukeTandjung/xm-mic-audio-fix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    dms-model-switcher = {
+      url = "github:LukeTandjung/dms-model-switcher";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     dsearch = {
       url = "github:AvengeMedia/danksearch";
       inputs.nixpkgs.follows = "nixpkgs";

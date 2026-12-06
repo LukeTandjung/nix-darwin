@@ -218,6 +218,26 @@
         "type": "github"
       }
     },
+    "dms-model-switcher": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796564869,
+        "narHash": "sha256-hV/vJTVvLRyLiwrTsLxmYm1IRFgZ1mKNtdBT8C6I2c0=",
+        "owner": "LukeTandjung",
+        "repo": "dms-model-switcher",
+        "rev": "e1cc39c1148e598f1edec98254de937daa8ca451",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LukeTandjung",
+        "repo": "dms-model-switcher",
+        "type": "github"
+      }
+    },
     "dms-plugin-registry": {
       "inputs": {
         "nixpkgs": [
@@ -657,6 +677,7 @@
         "dankMaterialShell": "dankMaterialShell",
         "delta": "delta",
         "dgop": "dgop",
+        "dms-model-switcher": "dms-model-switcher",
         "dms-plugin-registry": "dms-plugin-registry",
         "dsearch": "dsearch",
         "flake-parts": "flake-parts_2",

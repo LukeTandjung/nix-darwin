@@ -72,7 +72,6 @@
                   "systemTray"
                   "cpuUsage"
                   "mpvpaperWallpaper"
-                  "dankKDEConnect"
                   "notificationButton"
                   {
                     id = "battery";
@@ -82,11 +81,11 @@
                     id = "xmHeadset";
                     enabled = true;
                   }
-                  "controlCenterButton"
                   {
-                    id = "vpn";
+                    id = "modelSwitcher";
                     enabled = true;
                   }
+                  "controlCenterButton"
                 ];
                 spacing = 4;
                 innerPadding = 4;
@@ -144,7 +143,8 @@
       dsearch = inputs.dsearch.packages.${pkgs.stdenv.hostPlatform.system}.default;
       plugins = inputs.dms-plugin-registry.packages.${pkgs.stdenv.hostPlatform.system};
       xmPackages = inputs.xmMicAudioFix.packages.${pkgs.stdenv.hostPlatform.system};
-      selectedPlugins = [ "powerUsagePlugin" "dankKDEConnect" ]
+      modelSwitcherPackages = inputs.dms-model-switcher.packages.${pkgs.stdenv.hostPlatform.system};
+      selectedPlugins = [ "powerUsagePlugin" ]
         ++ lib.optional (osConfig.networking.hostName == "Lukes-Um790") "mpvpaperWallpaper";
       dmsColors = variant: with variant.colors; {
         name = variant.name; primary = base0D; primaryText = base00; primaryContainer = base0C;
@@ -172,6 +172,7 @@
       } // lib.genAttrs (map (name: "DankMaterialShell/plugins/${name}") selectedPlugins)
         (path: { source = plugins.${lib.last (lib.splitString "/" path)}; }) // {
         "DankMaterialShell/plugins/xmHeadset".source = xmPackages.dms-plugin;
+        "DankMaterialShell/plugins/modelSwitcher".source = modelSwitcherPackages.dms-plugin;
         "wireplumber/wireplumber.conf.d/51-bt-calls.conf".source = "${inputs.xmMicAudioFix}/51-bt-calls.conf";
       };
       xdg.state.files."DankMaterialShell/session.json" = {
@@ -214,6 +215,7 @@
                 os.unlink(temporary)
         PY
         ${dms}/bin/dms ipc call plugins enable xmHeadset >/dev/null 2>&1 || true
+        ${dms}/bin/dms ipc call plugins enable modelSwitcher >/dev/null 2>&1 || true
       '';
       systemd.services.dsearch = {
         description = "dsearch - Fast filesystem search service";

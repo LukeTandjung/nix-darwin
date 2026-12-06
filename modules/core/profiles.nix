@@ -34,7 +34,6 @@
     docker
     steam
     solaar
-    valent
     kew
     llm
     tailscale

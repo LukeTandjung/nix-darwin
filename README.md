@@ -32,7 +32,7 @@ sudo systemctl stop basalt-qwen4.service
 sudo systemctl start ninfer.service
 ```
 
-Stop `ninfer.service` and start `basalt-qwen4.service` to switch back. To make either model the boot default, change their `wantedBy` settings in `modules/services/llm.nix`.
+Stop `ninfer.service` and start `basalt-qwen4.service` to switch back. Both model services are manual-only by default; the DMS `modelSwitcher` widget starts one model or stops both without enabling boot startup. The same transitions are available as `model-switch qwen4`, `model-switch swift`, and `model-switch off`. Swift reserves 64K tokens to leave VRAM for normal desktop applications. To make either model the boot default, change its `wantedBy` setting in `modules/services/llm.nix`.
 
 `tailscale-qwen4-proxy.service` advertises the Basalt API through node-level Tailscale Serve over tailnet-only HTTPS. It does not enable Funnel or open a router port. After authenticating with `sudo tailscale up`, enable HTTPS Serve in the tailnet and share the `Lukes-Um790` device or tailnet access with the intended friend. Use `tailscale serve status` to inspect the endpoint.
 
