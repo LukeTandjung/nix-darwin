@@ -225,11 +225,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796564869,
-        "narHash": "sha256-hV/vJTVvLRyLiwrTsLxmYm1IRFgZ1mKNtdBT8C6I2c0=",
+        "lastModified": 1796565365,
+        "narHash": "sha256-oVESMyoySbBgfKFjxtk1ja4kdwOAe7AvCP6YzGnqBX8=",
         "owner": "LukeTandjung",
         "repo": "dms-model-switcher",
-        "rev": "e1cc39c1148e598f1edec98254de937daa8ca451",
+        "rev": "3093be7f7d37be7f1885f6cd048dbe73af74d313",
         "type": "github"
       },
       "original": {
