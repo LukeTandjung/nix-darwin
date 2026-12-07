@@ -8,7 +8,68 @@
       ...
     }:
     let
-      isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+      inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux system;
+      sunbirdLoader =
+        pkgs.runCommand "sunbird-loader-0.7.2"
+          {
+            version = "0.7.2";
+            src = pkgs.fetchurl {
+              url = "https://github.com/sunbird-tools/sunbird/releases/download/v0.7.2/libphoenix-linux-x86_64.so";
+              hash = "sha256-hfap/6JqUrynlUGTuF1T8G3JWeLfM23AZhaIHlByaz8=";
+            };
+          }
+          ''
+            install -Dm555 "$src" "$out/lib/libphoenix.so"
+          '';
+      phoenixContents =
+        pkgs.runCommand "phoenix-2.0.1-contents"
+          {
+            src = pkgs.fetchurl {
+              url = "https://development.dl2.discordapp.net/distro/phoenix/development/linux/x64/2.0.1/full.distro";
+              hash = "sha256-HBLOjhvHxbapC8wt4s+F9R3gOUfHZTjxF+Q3zo+lI9c=";
+            };
+            nativeBuildInputs = [ pkgs.brotli ];
+          }
+          ''
+            mkdir -p "$out/usr"
+            brotli -dc "$src" | tar -x -C "$out/usr" --strip-components=1 files
+            cat > "$out/AppRun" <<'APP_RUN'
+            #!/bin/sh
+            exec "$(dirname "$0")/usr/bin/discord-phoenix" "$@"
+            APP_RUN
+            chmod +x "$out/AppRun"
+          '';
+      phoenix =
+        (inputs.sunbird-nix.packages.${system}.phoenix.override {
+          contentsOverride = phoenixContents;
+        }).overrideAttrs
+          (_: {
+            version = "2.0.1";
+          });
+      sunbirdPackage = inputs.sunbird-nix.packages.${system}.sunbird.override {
+        inherit phoenix;
+        sunbird-loader = sunbirdLoader;
+      };
+      pluginStdDeps = pkgs.rustPlatform.fetchCargoVendor {
+        name = "plugin-rust-std-deps";
+        src = inputs.sunbird.inputs.fenix.packages.${system}.latest.rust-src;
+        cargoRoot = "lib/rustlib/src/rust/library";
+        hash = "sha256-l2p6tJTG+SWjn8Aw5WA6jKKWT/FKIAVPW2+K1f4OU0g=";
+      };
+      pluginBundle = inputs.sunbird.packages.${system}.plugins.overrideAttrs (_: {
+        cargoDeps = pkgs.symlinkJoin {
+          name = "cargo-vendor-dir";
+          paths = [
+            (pkgs.rustPlatform.importCargoLock { lockFile = "${inputs.sunbird}/plugins/Cargo.lock"; })
+            "${pluginStdDeps}/source-registry-0"
+          ];
+        };
+        buildPhase = ''
+          runHook preBuild
+          "$PLUGIN_PACK" plugins/desktop-themes --out web/plugins
+          runHook postBuild
+        '';
+      });
       sunbirdHome =
         if isDarwin then
           ''"$HOME/Library/Application Support/libdiscord/sunbird"''
@@ -24,6 +85,7 @@
       installerPath =
         with pkgs;
         lib.makeBinPath [
+          bash
           brotli
           coreutils
           curl
@@ -35,44 +97,33 @@
         ];
     in
     {
-      # The official installer needs Brotli to unpack Discord Phoenix.
-      packages = [ pkgs.brotli ];
+      packages = lib.optionals isLinux [ sunbirdPackage ] ++ lib.optionals isDarwin [ pkgs.brotli ];
+      files = lib.optionalAttrs isLinux {
+        ".local/share/applications/${sunbirdPackage.urlHandler}" = {
+          source = "${sunbirdPackage}/share/applications/${sunbirdPackage.urlHandler}";
+          clobber = true;
+        };
+      };
       activationScripts.sunbird = ''
         set -euo pipefail
-        export PATH=${lib.escapeShellArg installerPath}:$PATH
         sunbird_home=${sunbirdHome}
 
-        ${
-          if isDarwin then
-            ''
-              sunbird_installed() {
-                { [[ -d /Applications/Sunbird.app ]] || [[ -d "$HOME/Applications/Sunbird.app" ]]; } &&
-                  { [[ -d "/Applications/Discord Phoenix.app" ]] || [[ -d "$HOME/Applications/Discord Phoenix" ]]; }
-              }
-            ''
-          else
-            ''
-              sunbird_installed() {
-                [[ -x "''${XDG_DATA_HOME:-$HOME/.local/share}/sunbird/sunbird" ]] &&
-                  [[ -d "$HOME/.local/opt/discord-phoenix" ]]
-              }
-            ''
-        }
+        ${lib.optionalString isDarwin ''
+          export PATH=${lib.escapeShellArg installerPath}:$PATH
+          sunbird_installed() {
+            { [[ -d /Applications/Sunbird.app ]] || [[ -d "$HOME/Applications/Sunbird.app" ]]; } &&
+              { [[ -d "/Applications/Discord Phoenix.app" ]] || [[ -d "$HOME/Applications/Discord Phoenix" ]]; }
+          }
 
-        # Sunbird updates its launcher and loader itself. Reinstall only when
-        # either half is absent instead of downloading Phoenix on every rebuild.
-        if ! sunbird_installed; then
-          sh ${inputs.sunbird}/scripts/install-discord.sh
-        fi
+          # Sunbird updates its macOS launcher and loader itself.
+          if ! sunbird_installed; then
+            sh ${inputs.sunbird}/scripts/install-discord.sh
+          fi
+        ''}
 
         mkdir -p "$sunbird_home/plugins" "$sunbird_home/themes"
-        plugin="$sunbird_home/plugins/desktop-themes.wasm"
-        if [[ ! -f "$plugin" ]]; then
-          curl -fsSL --proto '=https' --proto-redir '=https' \
-            https://assets.sunbird.tools/plugins/desktop-themes.wasm \
-            -o "$plugin.nix-download"
-          mv "$plugin.nix-download" "$plugin"
-        fi
+        install -m 644 ${pluginBundle}/plugins/desktop-themes.wasm \
+          "$sunbird_home/plugins/desktop-themes.wasm"
 
         # Sunbird rejects theme symlinks escaping its themes directory.
         install -m 644 ${themeFile} "$sunbird_home/themes/stylix.theme.css"

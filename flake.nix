@@ -26,7 +26,9 @@
     nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-unstable";
     sunbird = {
       url = "github:sunbird-tools/sunbird";
-      flake = false;
+    };
+    sunbird-nix = {
+      url = "github:ardishko/sunbird-nix";
     };
     gulix = {
       url = "github:LukeTandjung/gulix";
