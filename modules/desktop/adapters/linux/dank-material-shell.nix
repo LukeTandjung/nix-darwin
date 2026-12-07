@@ -194,11 +194,11 @@
             settings = {}
         if not isinstance(settings, dict):
             raise TypeError(f"{target} must contain a JSON object")
+        settings.pop("dankKDEConnect", None)
+        settings.pop("vpn", None)
         xm = settings.setdefault("xmHeadset", {})
         if not isinstance(xm, dict):
             raise TypeError(f"{target}: xmHeadset must be a JSON object")
-        if xm.get("enabled") is True:
-            raise SystemExit(0)
         xm["enabled"] = True
         target.parent.mkdir(parents=True, exist_ok=True)
         fd, temporary = tempfile.mkstemp(prefix=".xm-headset-", dir=target.parent)
