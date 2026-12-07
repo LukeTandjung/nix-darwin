@@ -600,22 +600,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-vesktop": {
-      "locked": {
-        "lastModified": 1794075971,
-        "narHash": "sha256-FKq3mRvqBsxxlL96Qlp20nXwaODFZ2AjR+sVD3GWwpY=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "95ab049a34334c83ca74214b2a51bdf618dc92ad",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "master",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1789546076,
@@ -690,9 +674,9 @@
         "nix-homebrew": "nix-homebrew",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_3",
-        "nixpkgs-vesktop": "nixpkgs-vesktop",
         "omp": "omp",
         "spicetify-nix": "spicetify-nix",
+        "sunbird": "sunbird",
         "ublock": "ublock",
         "xmMicAudioFix": "xmMicAudioFix"
       }
@@ -757,6 +741,22 @@
       "original": {
         "owner": "Gerg-L",
         "repo": "spicetify-nix",
+        "type": "github"
+      }
+    },
+    "sunbird": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796671492,
+        "narHash": "sha256-E+cQkInsr3Q8teMAF70bYjIrdkpg9zGyJbPe64cqjF4=",
+        "owner": "sunbird-tools",
+        "repo": "sunbird",
+        "rev": "71e7df8144f7b368c03c1db63ef1b1316bfcd168",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sunbird-tools",
+        "repo": "sunbird",
         "type": "github"
       }
     },

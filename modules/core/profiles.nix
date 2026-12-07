@@ -18,7 +18,7 @@
     oh-my-posh
     rclone
     spicetify
-    vesktop
+    sunbird
     zed-editor
     helium-browser
     zsh

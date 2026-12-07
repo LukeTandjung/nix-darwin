@@ -24,7 +24,10 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
     nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-unstable";
-    nixpkgs-vesktop.url = "github:NixOS/nixpkgs/master";
+    sunbird = {
+      url = "github:sunbird-tools/sunbird";
+      flake = false;
+    };
     gulix = {
       url = "github:LukeTandjung/gulix";
       inputs.nixpkgs.follows = "nixpkgs";
