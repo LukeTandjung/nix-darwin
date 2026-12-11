@@ -293,6 +293,26 @@
         "type": "github"
       }
     },
+    "elyoffice": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797008502,
+        "narHash": "sha256-g293iEz/JSd99WsePsx4HBivUt4rxPIUb9JPvxbvN4Y=",
+        "owner": "ELY-Open-Source",
+        "repo": "ElyOffice",
+        "rev": "37648dbee09d116103c598ff027b0dbf0ad3a436",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ELY-Open-Source",
+        "repo": "ElyOffice",
+        "type": "github"
+      }
+    },
     "fenix": {
       "inputs": {
         "nixpkgs": [
@@ -730,6 +750,7 @@
         "dms-model-switcher": "dms-model-switcher",
         "dms-plugin-registry": "dms-plugin-registry",
         "dsearch": "dsearch",
+        "elyoffice": "elyoffice",
         "flake-parts": "flake-parts_2",
         "gulix": "gulix",
         "helium": "helium",

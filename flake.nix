@@ -24,6 +24,10 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
     nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-unstable";
+    elyoffice = {
+      url = "github:ELY-Open-Source/ElyOffice";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     sunbird = {
       url = "github:sunbird-tools/sunbird";
     };

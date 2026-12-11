@@ -30,6 +30,7 @@
     typst
     rust
     evince
+    elyoffice
     hjem
     docker
     steam

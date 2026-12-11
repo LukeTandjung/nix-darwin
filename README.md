@@ -10,6 +10,7 @@ Not only did I choose to rice my NixOS setup, I also decided to undo the billion
 - **Window Tiling Manager**: Hyprland for NixOS and AeroSpace for Darwin
 - **Terminal Emulator**: Tern
 - **IDE**: Zed and Helix
+- **Office Suite**: ElyOffice (NixOS)
 - **zsh Styling**: oh-my-posh
 
 To install, you need Nix and nix-darwin. Clone the repo and symlink appropriately.
