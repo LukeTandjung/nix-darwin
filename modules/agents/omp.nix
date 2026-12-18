@@ -64,6 +64,24 @@ flake@{ inputs, ... }:
       mcpConfig = lib.optionalAttrs cfg.mcp.enable (
         cfg.mcp.extraConfig // lib.optionalAttrs (mcpServers != { }) { inherit mcpServers; }
       );
+
+      npmPluginName =
+        spec:
+        let
+          match = builtins.match "(@[A-Za-z0-9._-]+/[A-Za-z0-9._-]+|[A-Za-z0-9._-]+)(@.*)?" spec;
+        in
+        if match == null then null else builtins.head match;
+      configuredNpmPlugins = map npmPluginName cfg.plugins;
+      pruneOmpPlugins = lib.optionalString (lib.all (name: name != null) configuredNpmPlugins) ''
+        if [[ -f "$HOME/.omp/plugins/package.json" ]]; then
+          while IFS= read -r plugin; do
+            [[ -n "$plugin" ]] || continue
+            if ! "${cfg.package}/bin/omp" plugin uninstall "$plugin" >>"$HOME/.omp/agent/plugins-update.log" 2>&1; then
+              echo "warning: OMP plugin removal failed for $plugin; see $HOME/.omp/agent/plugins-update.log" >&2
+            fi
+          done < <("${pkgs.jq}/bin/jq" -r --argjson keep '${builtins.toJSON configuredNpmPlugins}' '.dependencies // {} | keys[] | select(. as $name | $keep | index($name) | not)' "$HOME/.omp/plugins/package.json")
+        fi
+      '';
     in
     {
       options.programs.omp = {
@@ -232,6 +250,7 @@ flake@{ inputs, ... }:
                 echo "warning: OMP plugin installation failed for ${plugin}; see $HOME/.omp/agent/plugins-update.log" >&2
               fi
             '') cfg.plugins}
+            ${pruneOmpPlugins}
             if ! "${cfg.package}/bin/omp" update --plugins >>"$HOME/.omp/agent/plugins-update.log" 2>&1; then
               echo "warning: OMP plugin update failed; see $HOME/.omp/agent/plugins-update.log" >&2
             fi
@@ -247,7 +266,7 @@ flake@{ inputs, ... }:
         enable = true;
 
         settings = {
-          modelRoles.default = "llama.cpp/qwen4-35b-a3b";
+          modelRoles.default = "stencil/deepseek/deepseek-v4.1-flash";
           defaultThinkingLevel = "low";
           theme.dark = "dark";
           compaction = {
@@ -260,10 +279,6 @@ flake@{ inputs, ... }:
             maxRetries = 100;
           };
         };
-
-        plugins = [
-          "pi-docparser"
-        ];
 
         mcp.enable = true;
       };

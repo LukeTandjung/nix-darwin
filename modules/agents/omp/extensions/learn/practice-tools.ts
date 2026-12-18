@@ -1,5 +1,4 @@
 import type { ExtensionAPI } from '@oh-my-pi/pi-coding-agent';
-import { Text } from '@oh-my-pi/pi-tui';
 
 import { readKnowledgeGraph, type GraphSchemas } from './graph';
 import { getSessionState, runTool, saveSessionState } from './runtime';
@@ -52,8 +51,11 @@ export function registerPracticeTools(
         );
         return `Pose this problem without revealing the solution, then end the turn: ${params.statement}`;
       }),
-    renderCall: (args, _options, theme) =>
-      new Text(theme.fg('accent', `Practice problem: ${args.statement}`), 0, 0),
+    renderCall: (args, _options, theme) => ({
+      render: () => [
+        theme.fg('accent', `Practice problem: ${args.statement}`),
+      ],
+    }),
   });
 
   pi.registerTool({

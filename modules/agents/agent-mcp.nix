@@ -163,7 +163,8 @@ flake@{ inputs, ... }:
         notion = {
           url = "https://mcp.notion.com/mcp";
           # Autolith supports HTTP but has no MCP OAuth login flow. Delta requires
-          # manual Settings → MCP registration; Pi and Claude handle their own OAuth.
+          # manual Settings → MCP registration; Pi, Claude, and OMP handle their
+          # own OAuth (OMP: run /mcp reauth notion once).
           clients = [ "pi" "claude-code" "delta" ];
         };
       };

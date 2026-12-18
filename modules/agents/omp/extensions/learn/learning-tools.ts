@@ -1,5 +1,4 @@
 import type { ExtensionAPI } from '@oh-my-pi/pi-coding-agent';
-import { Text } from '@oh-my-pi/pi-tui';
 
 import {
   formatGraphSearch,
@@ -110,12 +109,11 @@ export function registerLearningTools(
         );
         return `Ask this question verbatim and end the turn: ${params.question}`;
       }),
-    renderCall: (args, _options, theme) =>
-      new Text(
+    renderCall: (args, _options, theme) => ({
+      render: () => [
         theme.fg('accent', `Check ${args.nodeId}: ${args.question}`),
-        0,
-        0,
-      ),
+      ],
+    }),
   });
 
   pi.registerTool({
