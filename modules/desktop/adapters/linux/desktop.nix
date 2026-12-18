@@ -1,6 +1,15 @@
 { inputs, ... }:
 {
   modules.nixos.desktop-session = { pkgs, ... }: {
+    imports = [ inputs.dfiles.nixosModules.dux-files ];
+
+    programs.dux-files = {
+      enable = true;
+      systemd.enable = true;
+    };
+
+    xdg.mime.defaultApplications."inode/directory" = "dev.duxlabs.files.desktop";
+
     # Display manager when you first login!
     services.displayManager.gdm.enable = false;
     services.displayManager.dms-greeter = {
@@ -49,7 +58,6 @@
     # Desktop packages
     environment.systemPackages = with pkgs; [
       adwaita-icon-theme
-      nautilus
       wl-clipboard
       cliphist
       cava

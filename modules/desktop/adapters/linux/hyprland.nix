@@ -146,7 +146,7 @@
 
       extraConfig = ''
         local terminal = "tern"
-        local fileManager = "nautilus"
+        local fileManager = "dfiles"
         local menu = "dms ipc call spotlight toggle"
         local mainMod = "${mainMod}"
         local lockCommand = "sh -lc 'timeout 2 dms ipc call lock lock || loginctl lock-session'"

@@ -160,6 +160,15 @@
     in {
       packages = [ dms dsearch xmPackages.xm pkgs.quickshell pkgs.glib pkgs.networkmanager pkgs.matugen pkgs.cava pkgs.coreutils pkgs.util-linux ];
       xdg.config.files = {
+        "dfiles/ui-settings.json" = {
+          clobber = true;
+          source = (pkgs.formats.json { }).generate "dfiles-ui-settings.json" {
+            colorSource = "custom";
+            customThemeFile = customTheme;
+            themeMode = if session.isLightMode then "light" else "dark";
+            radiusStrength = settings.radiusStrength;
+          };
+        };
         "DankMaterialShell/settings.json" = {
           clobber = true;
           source = (pkgs.formats.json { }).generate "dms-settings.json" (settings // {

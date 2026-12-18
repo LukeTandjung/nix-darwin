@@ -7,7 +7,7 @@ let
       gst_all_1, undmg }:
     let
       # Only bump platforms whose matching release archive has been verified.
-      version = if lib.elem stdenv.hostPlatform.system [ "aarch64-darwin" "x86_64-linux" ] then "0.9.10" else "0.9.5";
+      version = if lib.elem stdenv.hostPlatform.system [ "aarch64-darwin" "x86_64-linux" ] then "0.9.60" else "0.9.5";
 
       archName =
         {
@@ -23,10 +23,10 @@ let
 
       # Hashes per platform (update when bumping versions)
       hashes = {
-        "linux-x86_64" = "1mf6skmbqi5p486n4vl0dsn2n9ghl83w8q2gycq27vphilr85msv";
+        "linux-x86_64" = "0lx57q6xq0r7y2wmcbc34ji74jnws9qqlw3izwr2pipxj5j3afr7";
         "linux-arm64" = "160dvv6w49w41q6jimkjvgirsr7plbnjp9xjhpjy5yprxg2r45df";
         "macos-x86_64" = "11gqw6vnqirqxwzsah3k6m16iwbhf696wp8lhgbqzvcc3xc05vm4";
-        "macos-arm64" = "0a2b8nz2k2nwdqhhqly6nhm274p3jpls1hphyx5j255cb39ws2sf";
+        "macos-arm64" = "1d6ay4lwjrhxvmh83a8z8j1z2i6hkyb1xghc2xygw3srdhf2ycp1";
       };
 
       # Tern is an auth-gated closed-beta product and cannot be fetched
