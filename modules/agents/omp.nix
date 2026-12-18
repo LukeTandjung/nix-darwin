@@ -11,7 +11,14 @@ flake@{ inputs, ... }:
       cfg = config.programs.omp;
       jsonFormat = pkgs.formats.json { };
       yamlFormat = pkgs.formats.yaml { };
-      configFile = yamlFormat.generate "omp-config.yml" cfg.settings;
+      effectiveSettings =
+        if cfg.settings == null && !cfg.spotlight.enable then
+          null
+        else
+          lib.recursiveUpdate (if cfg.settings == null then { } else cfg.settings) {
+            spotlight.experiment.enabled = cfg.spotlight.enable;
+          };
+      configFile = yamlFormat.generate "omp-config.yml" effectiveSettings;
       sharedMcp = flake.config.agentSupport.renderMcp {
         inherit lib pkgs;
         servers = config.programs.agent-mcp.servers;
@@ -116,6 +123,10 @@ flake@{ inputs, ... }:
           type = lib.types.listOf lib.types.str;
           default = [ ];
           description = "NPM, Git, or marketplace plugin specs installed and updated by OMP.";
+        };
+
+        spotlight = {
+          enable = lib.mkEnableOption "Stencil Spotlight tool-output shaping and find ranking";
         };
 
         mcp = {
@@ -238,7 +249,7 @@ flake@{ inputs, ... }:
         activationScripts = {
           # OMP locks and rewrites this file. A Nix store symlink breaks that,
           # especially on macOS where the lock is a sibling of the real file.
-          ompConfig = lib.mkIf (cfg.settings != null) ''
+          ompConfig = lib.mkIf (effectiveSettings != null) ''
             mkdir -p "$HOME/.omp/agent"
             install -m 600 ${configFile} "$HOME/.omp/agent/config.yml"
           '';
@@ -281,6 +292,7 @@ flake@{ inputs, ... }:
         };
 
         mcp.enable = true;
+        spotlight.enable = true;
       };
 
       # OMP accepts JSON as YAML, but models.yml is its native configuration

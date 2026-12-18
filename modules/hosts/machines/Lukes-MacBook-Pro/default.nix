@@ -9,12 +9,6 @@ flake@{ ... }:
   modules.darwin.Lukes-MacBook-Pro = { pkgs, ... }: {
     system.primaryUser = "luketandjung";
 
-    hjem.users.luketandjung = { options, ... }: {
-      programs.omp.extensions = builtins.removeAttrs options.programs.omp.extensions.default [
-        "prewalk"
-      ];
-    };
-
     users.users.luketandjung = {
       name = "luketandjung";
       home = "/Users/luketandjung";
