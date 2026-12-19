@@ -1,27 +1,23 @@
 flake@{ inputs, ... }:
-let
-  gulixHelix = pkgs: inputs.gulix.packages.${pkgs.stdenv.hostPlatform.system}.helix.overrideAttrs (old: {
-    nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.pkg-config ];
-    buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.openssl ]
-      ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-        pkgs.fontconfig
-        pkgs.libx11
-        pkgs.libxcb
-        pkgs.libxkbcommon
-        pkgs.vulkan-loader
-        pkgs.wayland
-      ];
-  });
-in {
-  builders.gulix-helix = gulixHelix;
-
+{
   # Theme mapping adapted from Tinted Theming (https://github.com/tinted-theming).
   modules.hjem.helix =
     { pkgs, theme, lib, ... }:
     let
       colors = theme.colors;
       zettyp-lsp = flake.config.builders.zettyp-lsp pkgs;
-      gulix = flake.config.builders.gulix-helix pkgs;
+      gulix = inputs.gulix.packages.${pkgs.stdenv.hostPlatform.system}.helix.overrideAttrs (old: {
+        nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.pkg-config ];
+        buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.openssl ]
+          ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+            pkgs.fontconfig
+            pkgs.libx11
+            pkgs.libxcb
+            pkgs.libxkbcommon
+            pkgs.vulkan-loader
+            pkgs.wayland
+          ];
+      });
     in {
       packages = [ gulix zettyp-lsp ];
       xdg.config.files = {
