@@ -997,17 +997,17 @@
     "tern-pencil-preview": {
       "flake": false,
       "locked": {
-        "lastModified": 1793141195,
-        "narHash": "sha256-rMMb9tNjik24VqST3SyG2KwzACUMhPzPGrRR2bUXPPE=",
-        "owner": "SamuelFontess",
+        "lastModified": 1797654622,
+        "narHash": "sha256-S2hGI4soc9eYqhFShcG9y3zi67HxTUgCBGEtySTzebM=",
+        "owner": "LukeTandjung",
         "repo": "tern-pencil-preview",
-        "rev": "2004216d133afad029ae86d28b997b4c39faab38",
+        "rev": "17ab974a8ada575373f766fe0a7c8138cb1a2457",
         "type": "github"
       },
       "original": {
-        "owner": "SamuelFontess",
-        "ref": "v0.5.0",
+        "owner": "LukeTandjung",
         "repo": "tern-pencil-preview",
+        "rev": "17ab974a8ada575373f766fe0a7c8138cb1a2457",
         "type": "github"
       }
     },
