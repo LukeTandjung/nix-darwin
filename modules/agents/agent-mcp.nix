@@ -12,8 +12,8 @@ flake@{ inputs, ... }:
               default = true;
             };
             clients = mkOption {
-              type = types.listOf (types.enum [ "pi" "claude-code" "autolith" "delta" ]);
-              default = [ "pi" "claude-code" "autolith" "delta" ];
+              type = types.listOf (types.enum [ "omp" "claude-code" "autolith" "delta" ]);
+              default = [ "omp" "claude-code" "autolith" "delta" ];
               description = "Clients receiving this server or, for Delta, its CLI/setup guide.";
             };
             package = mkOption {
@@ -75,9 +75,9 @@ flake@{ inputs, ... }:
         }
       );
       enabled = lib.filterAttrs (_: server: server.enable) config.programs.agent-mcp.servers;
-      piNames =
+      ompNames =
         enabled
-        |> lib.filterAttrs (_: server: builtins.elem "pi" server.clients)
+        |> lib.filterAttrs (_: server: builtins.elem "omp" server.clients)
         |> builtins.attrNames
         |> map (lib.replaceStrings [ "-" ] [ "_" ]);
     in
@@ -100,8 +100,8 @@ flake@{ inputs, ... }:
         };
         assertions = [
           {
-            assertion = builtins.length piNames == builtins.length (lib.unique piNames);
-            message = "Shared Pi MCP server names must remain unique after replacing hyphens with underscores.";
+            assertion = builtins.length ompNames == builtins.length (lib.unique ompNames);
+            message = "Shared OMP MCP server names must remain unique after replacing hyphens with underscores.";
           }
         ]
         ++ lib.concatLists (
@@ -163,9 +163,8 @@ flake@{ inputs, ... }:
         notion = {
           url = "https://mcp.notion.com/mcp";
           # Autolith supports HTTP but has no MCP OAuth login flow. Delta requires
-          # manual Settings → MCP registration; Pi, Claude, and OMP handle their
-          # own OAuth (OMP: run /mcp reauth notion once).
-          clients = [ "pi" "claude-code" "delta" ];
+          # manual Settings → MCP registration; Claude handles its own OAuth.
+          clients = [ "claude-code" "delta" ];
         };
       };
     };

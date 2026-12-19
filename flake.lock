@@ -826,6 +826,7 @@
         "spicetify-nix": "spicetify-nix",
         "sunbird": "sunbird",
         "sunbird-nix": "sunbird-nix",
+        "tern-pencil-preview": "tern-pencil-preview",
         "ublock": "ublock",
         "xmMicAudioFix": "xmMicAudioFix"
       }
@@ -990,6 +991,23 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "tern-pencil-preview": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793141195,
+        "narHash": "sha256-rMMb9tNjik24VqST3SyG2KwzACUMhPzPGrRR2bUXPPE=",
+        "owner": "SamuelFontess",
+        "repo": "tern-pencil-preview",
+        "rev": "2004216d133afad029ae86d28b997b4c39faab38",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SamuelFontess",
+        "ref": "v0.5.0",
+        "repo": "tern-pencil-preview",
         "type": "github"
       }
     },

@@ -1,7 +1,20 @@
 { ... }:
 {
-  modules.darwin.system-defaults = { ... }: {
+  modules.darwin.system-defaults = { config, ... }: {
     security.pam.services.sudo_local.touchIdAuth = true;
+
+    # GUI apps launch from launchd, not a shell; expose the Nix user profile
+    # so Tern's pencil-preview plugin can run its `node` and `pen` binaries.
+    launchd.user.envVariables.PATH = [
+      "/etc/profiles/per-user/${config.system.primaryUser}/bin"
+      "/run/current-system/sw/bin"
+      "/nix/var/nix/profiles/default/bin"
+      "/usr/local/bin"
+      "/usr/bin"
+      "/bin"
+      "/usr/sbin"
+      "/sbin"
+    ];
 
     system.defaults = {
       NSGlobalDomain = {

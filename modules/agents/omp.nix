@@ -60,7 +60,7 @@ flake@{ inputs, ... }:
         );
 
       # OMP accepts Pi's MCP format and legacy Pi extension imports.
-      mcpServers = sharedMcp.jsonFor "pi" // cfg.mcp.servers;
+      mcpServers = sharedMcp.jsonFor "omp" // cfg.mcp.servers;
       mcpConfig = lib.optionalAttrs cfg.mcp.enable (
         cfg.mcp.extraConfig // lib.optionalAttrs (mcpServers != { }) { inherit mcpServers; }
       );
@@ -191,7 +191,7 @@ flake@{ inputs, ... }:
           pkgs.bun
           pkgs.temurin-jre-bin-17
         ]
-        ++ lib.optionals cfg.mcp.enable (sharedMcp.packagesFor "pi");
+        ++ lib.optionals cfg.mcp.enable (sharedMcp.packagesFor "omp");
 
         files = lib.mergeAttrsList [
           (lib.optionalAttrs (mcpConfig != { }) {

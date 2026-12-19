@@ -47,6 +47,10 @@
       url = "github:can1357/oh-my-pi";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    tern-pencil-preview = {
+      url = "github:SamuelFontess/tern-pencil-preview/v0.5.0";
+      flake = false;
+    };
     hjem = {
       url = "github:feel-co/hjem/6b2cc57463bbbac3d7c61206ab365a2c928861a4";
       inputs.nixpkgs.follows = "nixpkgs";

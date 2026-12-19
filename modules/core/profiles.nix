@@ -34,7 +34,6 @@
     hjem
     docker
     steam
-    solaar
     gwolves
     kew
     llm

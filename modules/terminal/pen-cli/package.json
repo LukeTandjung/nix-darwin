@@ -1,0 +1,26 @@
+{
+  "name": "@pen.dev/cli",
+  "version": "0.3.25",
+  "bin": {
+    "pen": "dist/index.mjs",
+    "pencil": "dist/index.mjs"
+  },
+  "main": "dist/index.mjs",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.346",
+    "@earendil-works/pi-coding-agent": "^1.9.1",
+    "@inquirer/prompts": "^8.3.0",
+    "@jitl/quickjs-wasmfile-release-asyncify": "^0.32.0",
+    "@jitl/quickjs-wasmfile-release-sync": "^0.32.0",
+    "@node-ipc/node-ipc": "^11.0.3",
+    "@openai/codex-sdk": "^0.177.1",
+    "eventemitter3": "^5.0.1",
+    "semver": "^7.7.4",
+    "sharp": "^0.34.5",
+    "svgo": "^4.0.0"
+  }
+}

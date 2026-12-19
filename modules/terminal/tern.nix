@@ -214,7 +214,11 @@ in
       };
 
       config = lib.mkIf cfg.enable {
-        packages = [ cfg.package ];
+        packages = [
+          cfg.package
+          (flake.config.builders.pen_cli pkgs)
+          pkgs.nodejs_22
+        ];
         files = {
           "${configDir}/settings.json".text = builtins.toJSON cfg.settings;
           # Tern watches this directory even before any plugins are installed.
@@ -353,7 +357,10 @@ in
     in {
       programs.tern = {
         enable = true;
-        plugins.gulix = "${inputs.gulix}/tern/gulix";
+        plugins = {
+          gulix = "${inputs.gulix}/tern/gulix";
+          pencil-preview = "${inputs.tern-pencil-preview}";
+        };
         settings = {
           theme = "Dark";
           theme_dark = "kanagawa-nix";
