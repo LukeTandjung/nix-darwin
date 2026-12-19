@@ -34,13 +34,17 @@
         |> lib.concatStringsSep "\n";
       systemd = {
         services = lib.mapAttrs' (name: script:
+          let
+            scriptPath = pkgs.writeShellScript "hjem-${name}" script;
+          in
           lib.nameValuePair "hjem-${name}" {
             description = "Set up ${name} user configuration";
             wantedBy = [ "default.target" ];
+            restartTriggers = [ scriptPath ];
             serviceConfig = {
               Type = "oneshot";
               RemainAfterExit = true;
-              ExecStart = "${pkgs.writeShellScript "hjem-${name}" script}";
+              ExecStart = "${scriptPath}";
             };
           }
         ) config.activationScripts;
