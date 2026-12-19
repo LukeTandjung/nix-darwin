@@ -1061,11 +1061,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795734291,
-        "narHash": "sha256-w86RZV8BpJcrUJDTeESsopImF+w/JYv1obfbLGMVG6A=",
+        "lastModified": 1797642045,
+        "narHash": "sha256-ai3ZTNNGWnNHORBc9BvO5F7CY1teD+wwMpW/gQcFRcM=",
         "owner": "LukeTandjung",
         "repo": "xm-mic-audio-fix",
-        "rev": "a48246bca0ad7d8d011ea8083c5c9949fbd85215",
+        "rev": "04c43ec685cbee76d300548649a4bbe16a26bbf6",
         "type": "github"
       },
       "original": {

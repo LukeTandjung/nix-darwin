@@ -78,7 +78,7 @@
                     enabled = true;
                   }
                   {
-                    id = "xmHeadset";
+                    id = "deviceSettings";
                     enabled = true;
                   }
                   {
@@ -180,7 +180,7 @@
         };
       } // lib.genAttrs (map (name: "DankMaterialShell/plugins/${name}") selectedPlugins)
         (path: { source = plugins.${lib.last (lib.splitString "/" path)}; }) // {
-        "DankMaterialShell/plugins/xmHeadset".source = xmPackages.dms-plugin;
+        "DankMaterialShell/plugins/deviceSettings".source = xmPackages.dms-plugin;
         "DankMaterialShell/plugins/modelSwitcher".source = modelSwitcherPackages.dms-plugin;
         "wireplumber/wireplumber.conf.d/51-bt-calls.conf".source = "${inputs.xmMicAudioFix}/51-bt-calls.conf";
       };
@@ -188,7 +188,7 @@
         clobber = true;
         source = (pkgs.formats.json { }).generate "dms-session.json" session;
       };
-      activationScripts.xm-headset = ''
+      activationScripts.device-settings = ''
         ${pkgs.python3}/bin/python3 - ${lib.escapeShellArg "${config.xdg.config.directory}/DankMaterialShell/plugin_settings.json"} <<'PY'
         import json
         import os
@@ -205,12 +205,18 @@
             raise TypeError(f"{target} must contain a JSON object")
         settings.pop("dankKDEConnect", None)
         settings.pop("vpn", None)
-        xm = settings.setdefault("xmHeadset", {})
-        if not isinstance(xm, dict):
+        legacy = settings.pop("xmHeadset", None)
+        device_settings = settings.setdefault("deviceSettings", {})
+        if not isinstance(device_settings, dict):
+            raise TypeError(f"{target}: deviceSettings must be a JSON object")
+        if isinstance(legacy, dict):
+            for key, value in legacy.items():
+                device_settings.setdefault(key, value)
+        elif legacy is not None:
             raise TypeError(f"{target}: xmHeadset must be a JSON object")
-        xm["enabled"] = True
+        device_settings["enabled"] = True
         target.parent.mkdir(parents=True, exist_ok=True)
-        fd, temporary = tempfile.mkstemp(prefix=".xm-headset-", dir=target.parent)
+        fd, temporary = tempfile.mkstemp(prefix=".device-settings-", dir=target.parent)
         try:
             with os.fdopen(fd, "w") as output:
                 json.dump(settings, output, indent=2)
@@ -223,7 +229,7 @@
             if os.path.exists(temporary):
                 os.unlink(temporary)
         PY
-        ${dms}/bin/dms ipc call plugins enable xmHeadset >/dev/null 2>&1 || true
+        ${dms}/bin/dms ipc call plugins enable deviceSettings >/dev/null 2>&1 || true
         ${dms}/bin/dms ipc call plugins enable modelSwitcher >/dev/null 2>&1 || true
       '';
       systemd.services.dsearch = {
