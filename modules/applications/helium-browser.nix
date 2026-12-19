@@ -229,7 +229,6 @@ let
   extensions.sponsorblock.id = "mnjggcdmjocbbbhaepdhchncahnbgone";
 
   # VISUALS
-  extensions.dark-reader.id = "eimadpbcbfnmbkopoojfekhnkhdbieeh";
   extensions.x-posed.id = "oodhljjldjdhcdopjpmfgbaoibpancfk";
 
   # Userscript permission must be enabled manually in helium://extensions.

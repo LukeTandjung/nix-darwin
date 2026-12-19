@@ -1,0 +1,6 @@
+schema = 1
+id = "typ-helix"
+name = "Typst in Helix"
+version = "0.1.0"
+description = "Opens .typ files in the patched Helix editor."
+window = "window.luau"

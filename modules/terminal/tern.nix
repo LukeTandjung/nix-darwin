@@ -265,6 +265,16 @@ in
     let
       # The Linux MacBook Air uses Alt as its desktop modifier.
       desktopMod = if osConfig.networking.hostName == "Lukes-Mac-air" then "alt" else "cmd";
+      patchedHelix = lib.getExe (flake.config.builders.gulix-helix pkgs);
+      typHelixPlugin = pkgs.runCommand "tern-typ-helix" { } ''
+        mkdir -p $out
+        cp ${./tern/typ-helix/plugin.toml} $out/plugin.toml
+        cp ${pkgs.writeText "window.luau" (
+          builtins.replaceStrings [ "@HELIX@" ] [ patchedHelix ] (
+            builtins.readFile ./tern/typ-helix/window.luau
+          )
+        )} $out/window.luau
+      '';
       # OMP-format theme, with Tern's terminal palette extension. Keep these
       # colors derived from the shared Base16 source, not a second palette.
       mkTheme = name: variant:
@@ -360,6 +370,7 @@ in
         plugins = {
           gulix = "${inputs.gulix}/tern/gulix";
           pencil-preview = "${inputs.tern-pencil-preview}";
+          typ-helix = "${typHelixPlugin}";
         };
         settings = {
           theme = "Dark";
