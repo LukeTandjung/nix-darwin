@@ -189,6 +189,8 @@
         source = (pkgs.formats.json { }).generate "dms-session.json" session;
       };
       activationScripts.device-settings = ''
+        ${dms}/bin/dms ipc call plugins enable deviceSettings >/dev/null 2>&1 || true
+        ${dms}/bin/dms ipc call plugins enable modelSwitcher >/dev/null 2>&1 || true
         ${pkgs.python3}/bin/python3 - ${lib.escapeShellArg "${config.xdg.config.directory}/DankMaterialShell/plugin_settings.json"} <<'PY'
         import json
         import os
@@ -229,8 +231,6 @@
             if os.path.exists(temporary):
                 os.unlink(temporary)
         PY
-        ${dms}/bin/dms ipc call plugins enable deviceSettings >/dev/null 2>&1 || true
-        ${dms}/bin/dms ipc call plugins enable modelSwitcher >/dev/null 2>&1 || true
       '';
       systemd.services.dsearch = {
         description = "dsearch - Fast filesystem search service";
