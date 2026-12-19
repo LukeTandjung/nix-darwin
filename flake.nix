@@ -48,7 +48,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     tern-pencil-preview = {
-      url = "github:LukeTandjung/tern-pencil-preview/17ab974a8ada575373f766fe0a7c8138cb1a2457";
+      url = "github:LukeTandjung/tern-pencil-preview/4e4993c7b9273429c459d7247fa57d93587fdb96";
       flake = false;
     };
     hjem = {
