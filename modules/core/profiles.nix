@@ -35,6 +35,7 @@
     docker
     steam
     solaar
+    gwolves
     kew
     llm
     tailscale
