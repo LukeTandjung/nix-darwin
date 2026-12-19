@@ -41,60 +41,32 @@ Assumes `flake.nix` and `modules/hosts/Lukes-Um790.nix` are already configured i
    ```
    You'll see your NVMe drive, probably `nvme0n1`.
 
-3. **Partition the disk**
+3. **Partition, format, and install with disko**
    ```bash
-   sudo parted /dev/nvme0n1 -- mklabel gpt
-   sudo parted /dev/nvme0n1 -- mkpart ESP fat32 1MiB 512MiB
-   sudo parted /dev/nvme0n1 -- set 1 esp on
-   sudo parted /dev/nvme0n1 -- mkpart primary 512MiB 100%
+   sudo nix --experimental-features "nix-command flakes" run \
+     github:nix-community/disko/latest#disko-install -- \
+     --write-efi-boot-entries \
+     --flake github:LukeTandjung/nix-darwin#Lukes-Um790 \
+     --disk main /dev/nvme0n1
    ```
-   This gives you a 512MB EFI partition and the rest for root.
+   This creates the GPT layout from
+   `modules/hosts/machines/Lukes-Um790/disko.nix`, formats and mounts it, and
+   installs NixOS. Replace `/dev/nvme0n1` with your disk from `lsblk`.
 
-4. **Format the partitions**
+4. **Reboot**
    ```bash
-   sudo mkfs.fat -F 32 -n BOOT /dev/nvme0n1p1
-   sudo mkfs.ext4 -L nixos /dev/nvme0n1p2
-   ```
-
-5. **Mount the partitions**
-   ```bash
-   sudo mount /dev/disk/by-label/nixos /mnt
-   sudo mkdir -p /mnt/boot
-   sudo mount /dev/disk/by-label/BOOT /mnt/boot
+   sudo reboot
    ```
 
-6. **Generate hardware config**
+5. **Clone the repo after boot**
    ```bash
-   sudo nixos-generate-config --root /mnt
-   cp /mnt/etc/nixos/hardware-configuration.nix /tmp/hw-config.nix
+   git clone https://github.com/LukeTandjung/nix-darwin.git ~/nix-darwin
    ```
 
-7. **Clone the repo and drop in the hardware config**
-   ```bash
-   sudo mkdir -p /mnt/home/luke/nix-darwin
-   sudo git clone https://github.com/LukeTandjung/nix-darwin.git /mnt/home/luke/nix-darwin
-   ```
-   Update `modules/hosts/Lukes-Um790-hardware.nix` with the generated settings
-   from `/tmp/hw-config.nix`. Keep the outer top-level module wrapper and replace
-   the inner `modules.nixos.Lukes-Um790-hardware` module; do not copy the raw
-   generated file over the wrapper.
-
-8. **Symlink flake into `/etc/nixos`**
-   ```bash
-   sudo mkdir -p /mnt/etc/nixos
-   sudo ln -s /home/luke/nix-darwin/flake.nix /mnt/etc/nixos/flake.nix
-   ```
-
-9. **Stage the hardware config**
-   ```bash
-   cd /mnt/home/luke/nix-darwin
-   git add -A
-   ```
-
-10. **Install**
-   ```bash
-   sudo nixos-install --flake /mnt/home/luke/nix-darwin#Lukes-Um790
-   ```
+   For a new machine, add a host module and disko layout, then generate only
+   the non-filesystem hardware config with `nixos-generate-config
+   --no-filesystems` (or omit the filesystem section); disko owns the disk
+   layout and `fileSystems`.
 
 ---
 

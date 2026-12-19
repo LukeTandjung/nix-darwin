@@ -1,4 +1,4 @@
-flake@{ ... }:
+flake@{ inputs, ... }:
 {
   hosts.Lukes-Um790 = {
     adapter = flake.config.adapters.hosts.nixos;
@@ -39,6 +39,8 @@ flake@{ ... }:
     modules = [
       flake.config.modules.nixos.Lukes-Um790
       flake.config.modules.nixos.Lukes-Um790-hardware
+      flake.config.modules.nixos.Lukes-Um790-disko
+      inputs.disko.nixosModules.disko
     ];
   };
 }
