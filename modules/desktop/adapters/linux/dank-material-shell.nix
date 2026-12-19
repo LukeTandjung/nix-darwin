@@ -191,7 +191,10 @@
       activationScripts.device-settings = ''
         ${dms}/bin/dms ipc call plugins enable deviceSettings >/dev/null 2>&1 || true
         ${dms}/bin/dms ipc call plugins enable modelSwitcher >/dev/null 2>&1 || true
-        ${pkgs.python3}/bin/python3 - ${lib.escapeShellArg "${config.xdg.config.directory}/DankMaterialShell/plugin_settings.json"} <<'PY'
+        ${pkgs.python3}/bin/python3 - \
+          ${lib.escapeShellArg "${config.xdg.config.directory}/DankMaterialShell/plugin_settings.json"} \
+          ${lib.escapeShellArg "${xmPackages.xm}/bin/xm"} \
+          ${lib.escapeShellArg "${xmPackages.gwolves}/bin/gwolves"} <<'PY'
         import json
         import os
         import pathlib
@@ -217,6 +220,10 @@
         elif legacy is not None:
             raise TypeError(f"{target}: xmHeadset must be a JSON object")
         device_settings["enabled"] = True
+        for key, path in (("xmPath", sys.argv[2]), ("gwolvesPath", sys.argv[3])):
+            current = device_settings.get(key)
+            if not isinstance(current, str) or not current.strip() or current.startswith("/nix/store/"):
+                device_settings[key] = path
         target.parent.mkdir(parents=True, exist_ok=True)
         fd, temporary = tempfile.mkstemp(prefix=".device-settings-", dir=target.parent)
         try:
