@@ -6,18 +6,7 @@ flake@{ inputs, ... }:
     let
       colors = theme.colors;
       zettyp-lsp = flake.config.builders.zettyp-lsp pkgs;
-      gulix = inputs.gulix.packages.${pkgs.stdenv.hostPlatform.system}.helix.overrideAttrs (old: {
-        nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.pkg-config ];
-        buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.openssl ]
-          ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-            pkgs.fontconfig
-            pkgs.libx11
-            pkgs.libxcb
-            pkgs.libxkbcommon
-            pkgs.vulkan-loader
-            pkgs.wayland
-          ];
-      });
+      gulix = inputs.gulix.packages.${pkgs.stdenv.hostPlatform.system}.helix;
     in {
       packages = [ gulix zettyp-lsp ];
       xdg.config.files = {
