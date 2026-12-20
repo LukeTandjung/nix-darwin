@@ -1,13 +1,12 @@
 flake@{ inputs, ... }:
 let
   recipe =
-    { lib, stdenv, requireFile, makeWrapper, patchelf, binutils, zsh,
+    { lib, stdenv, fetchurl, makeWrapper, patchelf, binutils, zsh,
       vulkan-loader, libglvnd, wayland, libxkbcommon, libxcb, glib, gtk3, webkitgtk_4_1,
       libwpe, libwpe-fdo, pipewire, zenity, perf, glib-networking, gsettings-desktop-schemas,
       gst_all_1, undmg }:
     let
-      # Only bump platforms whose matching release archive has been verified.
-      version = if lib.elem stdenv.hostPlatform.system [ "aarch64-darwin" "x86_64-linux" ] then "0.9.60" else "0.9.5";
+      version = "0.9.60";
 
       archName =
         {
@@ -21,32 +20,22 @@ let
       ext = if stdenv.isDarwin then ".dmg" else ".tar.gz";
       filename = "Tern-${version}-${archName}${ext}";
 
+      # Public release archives from Stencil's build service, pinned to the
+      # immutable build for Tern ${version} (tag tern-v${version}).
+      buildId = "20261217-102127-ce4a63c";
+
       # Hashes per platform (update when bumping versions)
       hashes = {
         "linux-x86_64" = "0lx57q6xq0r7y2wmcbc34ji74jnws9qqlw3izwr2pipxj5j3afr7";
-        "linux-arm64" = "160dvv6w49w41q6jimkjvgirsr7plbnjp9xjhpjy5yprxg2r45df";
-        "macos-x86_64" = "11gqw6vnqirqxwzsah3k6m16iwbhf696wp8lhgbqzvcc3xc05vm4";
+        "linux-arm64" = "1vcb6jyqi0d1dp8lj67yh66qwy6ajdvns3kdachf22r10y402hq1";
+        "macos-x86_64" = "1kfs4d8xy88z4iw0h0cp66sq730myhnnbr4ya4hkm3gy0pn835vz";
         "macos-arm64" = "1d6ay4lwjrhxvmh83a8z8j1z2i6hkyb1xghc2xygw3srdhf2ycp1";
       };
 
-      # Tern is an auth-gated closed-beta product and cannot be fetched
-      # automatically. requireFile resolves to the artifact already present in
-      # the local store (added via nix-prefetch-url); on machines without it the
-      # build fails with the instructions below instead of leaking credentials
-      # into this repo.
-      src = requireFile {
+      src = fetchurl {
         name = filename;
+        url = "https://dl.stencil.so/builds/tern/${buildId}/${filename}";
         sha256 = hashes.${archName};
-        message = ''
-          Tern is an auth-gated closed-beta product and cannot be fetched automatically.
-
-          1. Download '${filename}' from https://build.stencil.so/tern (via Stencil login).
-          2. Add the archive to your local Nix store:
-
-             nix-prefetch-url file://\$HOME/Downloads/${filename}
-
-          3. Re-run your nix build or system rebuild.
-        '';
       };
 
       # Linux-only runtime dependencies. The binary dlopen's WebKitGTK & co
@@ -154,7 +143,7 @@ let
       meta = {
         description = "Rust-native, Kitty-compatible terminal multiplexer";
         homepage = "https://stencil.so/tern";
-        license = lib.licenses.unfree;
+        license = lib.licenses.mit;
         mainProgram = "tern";
         platforms = [
           "x86_64-linux"
