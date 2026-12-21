@@ -17,7 +17,7 @@
          (user-root (merge-pathnames "skills/" (config :config-root configuration)))
          (cache-root (config :cache-root configuration))
          (root-count (length roots))
-         (catalog (skill-catalog-discover roots :cache-root cache-root))
+         (catalog (cl-skills:skill-catalog-discover roots :cache-root cache-root))
          (nix-root (ignore-errors (truename #P"/nix/store/")))
          (target-roots nil))
     ;; A Home Manager directory can itself contain links into another store
@@ -26,12 +26,12 @@
       (loop
         for additions =
           (remove-duplicates
-           (loop for diagnostic in (skill-catalog-diagnostics catalog)
-                 for pathname = (skill-diagnostic-pathname diagnostic)
+           (loop for diagnostic in (cl-skills:skill-catalog-diagnostics catalog)
+                 for pathname = (cl-skills:skill-diagnostic-pathname diagnostic)
                  for target =
-                   (and (eq (skill-diagnostic-kind diagnostic) :outside-root)
+                   (and (eq (cl-skills:skill-diagnostic-kind diagnostic) :outside-root)
                         pathname
-                        (< (skill-diagnostic-root-index diagnostic) root-count)
+                        (< (cl-skills:skill-diagnostic-root-index diagnostic) root-count)
                         (uiop:subpathp pathname user-root)
                         (ignore-errors (truename pathname)))
                  for target-root =
@@ -46,18 +46,18 @@
            :test #'uiop:pathname-equal)
         while additions
         do (setf target-roots (append target-roots additions)
-                 catalog (skill-catalog-discover (append roots target-roots)
-                                                  :cache-root cache-root))))
+                 catalog (cl-skills:skill-catalog-discover (append roots target-roots)
+                                                           :cache-root cache-root))))
     ;; Extra roots grant read access. Do not expose their separate scans.
     (make-instance
-     'skill-catalog
+     'cl-skills:skill-catalog
      :skills
      (remove-if
       (lambda (metadata)
         (>= (cl-skills:skill-metadata-root-index metadata) root-count))
-      (skill-catalog-skills catalog))
+      (cl-skills:skill-catalog-skills catalog))
      :diagnostics
      (remove-if
       (lambda (diagnostic)
-        (>= (skill-diagnostic-root-index diagnostic) root-count))
-      (skill-catalog-diagnostics catalog)))))
+        (>= (cl-skills:skill-diagnostic-root-index diagnostic) root-count))
+      (cl-skills:skill-catalog-diagnostics catalog)))))

@@ -1,9 +1,9 @@
 (in-package #:autolith)
 
 ;; One-way prewalk, adapted from architect-eng/nightshade .pi/extensions/prewalk
-;; at 60bc55946331c82248bf7ad0e23b626f907da77e. Bare /prewalk selects a model.
+;; at 60bc55946331c82248bf7ad0e23b626f907da77e. Start with (prewalk "MODEL").
 ;; Autolith's plan.update and resource.edit replace Pi's todo and edit/write.
-;; This extension adds methods; it does not replace the native planner or tools.
+;; This extension adds methods; it does not replace the native plan tools.
 
 (defvar *prewalk-states* (make-hash-table :test #'eq :weakness :key))
 (defvar *prewalk-lock* (make-lock "Prewalk session states"))
@@ -43,7 +43,7 @@
     ;; The API-key probe accepts only API-key credential managers.
     (let ((manager (provider-credential-manager provider)))
       (when (and (typep manager 'api-key-credential-manager)
-                 (not (api-key-credential-available-p manager)))
+                 (not (eq (credential-manager-local-status manager) ':available)))
         (error 'configuration-error
                :message "Authenticate the prewalk executor first; no fallback model will be selected.")))
     (values configuration provider)))
@@ -55,8 +55,6 @@
          (existing (prewalk--state conversation)))
     (when (and existing (member (prewalk-state-phase existing) '(:armed :pending)))
       (return-from prewalk-arm existing))
-    (when (planner-enabled-p (planner-settings conversation))
-      (error 'configuration-error :message "Turn /planner off before arming one-way prewalk."))
     (when (equal target (config :model (agent-configuration agent)))
       (error 'configuration-error :message "The prewalk executor is already the current model."))
     (prewalk--target agent target)
@@ -111,11 +109,12 @@
             ;; Stop before another paid request, preserving the planner selection.
             (setf (prewalk-state-phase state) :off)
             (error 'configuration-error
-                   :message "Prewalk executor unavailable. Check authentication and /model; no fallback was selected.")))
+                   :message "Prewalk executor unavailable. Check authentication and (model); no fallback was selected.")))
           ;; Persist only this conversation's selection, not global preferences.
           (conversation-set-model-selection conversation
                                             (config :model configuration)
-                                            (config :reasoning-effort configuration))
+                                            (config :reasoning-effort configuration)
+                                            :provider (config :model-provider configuration))
           (setf (agent-configuration agent) configuration
                 (agent-provider agent) provider
                 (application-configuration application) configuration
@@ -126,41 +125,50 @@
           (conversation-append-provider-item
            conversation (user-message-item *prewalk-checklist-prompt*))
           (application-refresh-context-meter application)
-          (application-present application
-                               (format nil "Prewalk: switched to ~A after the first successful edit."
-                                       (prewalk-state-target state))))))
+          (application-present-document
+           application
+           (document-line
+            (format nil "Prewalk: switched to ~A after the first successful edit."
+                    (prewalk-state-target state)))))))
 
-(defmethod agent-before-provider-request :around
-    ((agent agent) (observer agent-observer))
-  "Prepare the one-way handoff without replacing native planner/admission hooks."
-  (when (and (not *prewalk-startup-checked-p*) *active-application*
-             (eq (agent-conversation agent) (application-conversation *active-application*)))
-    (setf *prewalk-startup-checked-p* t)
-    (let ((target (uiop:getenv "AUTOLITH_PREWALK_INTO")))
-      (when (and target (plusp (length target))
-                 (null (prewalk--state (agent-conversation agent))))
-        (prewalk-arm *active-application* target))))
-  (let* ((conversation (agent-conversation agent))
-         (state (prewalk--state conversation)))
-    (when (and state (member (prewalk-state-phase state) '(:armed :pending)))
-      (cond
-        ((planner-enabled-p (planner-settings conversation))
-         (prewalk-disarm conversation)
-         (error 'configuration-error :message "Prewalk and continuous /planner cannot run together."))
-        ((eq (prewalk-state-phase state) :pending)
-         (prewalk--switch agent state))
-        ((not (prewalk-state-plan-injected-p state))
-         (prewalk--nudge conversation *prewalk-plan-prompt*)
-         (setf (prewalk-state-plan-injected-p state) t)))))
+(defun prewalk--prepare-provider-request (conversation)
+  "Arm from AUTOLITH_PREWALK_INTO and inject the plan prompt before a request."
+  (let ((state (prewalk--state conversation)))
+    (when (and (not *prewalk-startup-checked-p*)
+               (typep *active-application* 'application)
+               (eq conversation (application-conversation *active-application*)))
+      (setf *prewalk-startup-checked-p* t)
+      (let ((target (uiop:getenv "AUTOLITH_PREWALK_INTO")))
+        (when (and target (plusp (length target)) (null state))
+          (prewalk-arm *active-application* target)
+          (setf state (prewalk--state conversation)))))
+    (when (and state
+               (eq (prewalk-state-phase state) :armed)
+               (not (prewalk-state-plan-injected-p state)))
+      (prewalk--nudge conversation *prewalk-plan-prompt*)
+      (setf (prewalk-state-plan-injected-p state) t))))
+
+(defmethod provider-stream-turn :around
+    ((provider t) (conversation conversation)
+     &key compaction-p &allow-other-keys)
+  "Prepare one-way prewalk state before a non-compaction provider request."
+  (declare (ignore provider))
+  (unless compaction-p
+    (prewalk--prepare-provider-request conversation))
   (call-next-method))
 
 (defmethod agent-turn-complete-p :around ((agent agent) (result provider-result))
-  "Allow one extra text-only reply; tool progress renews that allowance."
+  "Switch pending executors and allow one extra text-only reply; tool progress renews that allowance."
   (let* ((complete-p (call-next-method))
          (conversation (agent-conversation agent))
          (state (prewalk--state conversation)))
     (cond
-      ((or (null state) (not (eq (prewalk-state-phase state) :armed))) complete-p)
+      ((or (null state)
+           (not (member (prewalk-state-phase state) '(:armed :pending))))
+       complete-p)
+      ((eq (prewalk-state-phase state) :pending)
+       (prewalk--switch agent state)
+       complete-p)
       ((or (provider-result-tool-calls result) (provider-result-tool-search-calls result))
        (setf (prewalk-state-continue-p state) t)
        complete-p)
@@ -171,41 +179,34 @@
       (t complete-p))))
 
 (define-application-command application--prewalk-command
-    (:name "/prewalk"
+    (:name "prewalk"
      :argument "[MODEL|off|status]"
      :description "plan and make the first edit, then switch to the executor"
-     :tip "Pick an implementation model, or supply MODEL explicitly. One-way, per conversation; shell commands do not trigger it."
+     :tip "Start a one-way handoff with (prewalk \"MODEL\"). Use off or status without MODEL; shell commands do not trigger the handoff."
      :busy-behavior :apply
-     :terminal-behavior :exclusive-without-arguments
-     :callable t)
+     :terminal-behavior :shared)
     (application &optional argument)
   (let ((conversation (application-conversation application)))
-    (cond
-      ((null argument)
-       (let ((target
-               (and *application-command-interactive-p*
-                    (application--pick-identifier
-                     application
-                     :title "Prewalk into which model?"
-                     :items (remove (config :model (application-configuration application))
-                                    (application--model-items application)
-                                    :key (lambda (item) (getf item :name)) :test #'equal)
-                     :visible-count 15
-                     :search-p t
-                     :usage "Usage: /prewalk MODEL"
-                     :empty-notice "No other registered provider models exist."))))
-         (if target
-             (prewalk-arm application target)
-             (application-present application
-                                  "Prewalk: no model selected; selection unchanged. Use /prewalk MODEL."))))
-      ((member (string-downcase (string argument)) '("off" "disable") :test #'equal)
-       (prewalk-disarm conversation))
-      ((string-equal (string argument) "status"))
-      (t (prewalk-arm application argument)))
-    (let ((state (prewalk--state conversation)))
-      (application-present application
-                           (if state
-                               (format nil "Prewalk: ~(~A~), executor ~A."
-                                       (prewalk-state-phase state) (prewalk-state-target state))
-                               "Prewalk: not armed."))))
+    (if (null argument)
+        (application-present-document
+         application
+         (document-line
+          (format nil "Choose an executor with (prewalk \"MODEL\"). Available: ~{~A~^, ~}."
+                  (loop for item in (application--model-items application)
+                        unless (getf item :current-p)
+                          collect (getf item :name)))))
+        (progn
+          (cond
+            ((member (string-downcase (string argument)) '("off" "disable") :test #'equal)
+             (prewalk-disarm conversation))
+            ((string-equal (string argument) "status"))
+            (t (prewalk-arm application argument)))
+          (let ((state (prewalk--state conversation)))
+            (application-present-document
+             application
+             (document-line
+              (if state
+                  (format nil "Prewalk: ~(~A~), executor ~A."
+                          (prewalk-state-phase state) (prewalk-state-target state))
+                  "Prewalk: not armed.")))))))
   :continue)

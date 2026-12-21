@@ -1,17 +1,5 @@
 flake@{ inputs, ... }:
 let
-  recipe =
-    { pkgs, autolithSource }:
-    let
-      upstreamPkgs = import autolithSource.inputs.nixpkgs {
-        system = pkgs.stdenv.hostPlatform.system;
-      };
-    in
-    import "${autolithSource}/nix/package.nix" {
-      pkgs = upstreamPkgs;
-      src = autolithSource;
-    };
-
   renderMcp =
     {
       lib,
@@ -83,10 +71,13 @@ in
 {
   builders.autolith =
     pkgs:
-    recipe {
-      inherit pkgs;
-      autolithSource = inputs.autolith;
-    };
+    let
+      system = pkgs.stdenv.hostPlatform.system;
+    in
+    if builtins.hasAttr system inputs.autolith.packages then
+      inputs.autolith.packages.${system}.default
+    else
+      throw "Autolith does not provide a package for ${system}";
   perSystem = { pkgs, ... }: { packages.autolith = flake.config.builders.autolith pkgs; };
 
   modules.hjem.autolith-implementation =
@@ -106,11 +97,7 @@ in
         |> lib.filterAttrs (_: type: type == "directory")
         |> lib.mapAttrs (name: _: skillsDir + "/${name}");
 
-      defaultPackage =
-        if builtins.hasAttr pkgs.system inputs.autolith.packages then
-          flake.config.builders.autolith pkgs
-        else
-          throw "Autolith does not provide a package for ${pkgs.system}";
+      defaultPackage = flake.config.builders.autolith pkgs;
 
       mcpEnabled = sharedMcp.forClient "autolith" != { };
       mcpConfig = renderMcp {
