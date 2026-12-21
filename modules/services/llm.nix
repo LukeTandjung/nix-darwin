@@ -101,12 +101,12 @@ let
     in
     gcc14Stdenv.mkDerivation {
       pname = "basalt-qwen4";
-      version = "0.6.2-unstable-2026-12-05";
+      version = "0.7.3";
       src = fetchFromGitHub {
-        owner = "Maxrio9";
+        owner = "jesdga95";
         repo = "basalt";
-        rev = "96d5198dce32ed8c315bca29c5dfb467d818a5bc";
-        hash = "sha256-EbMBKdgHcsOuZiw78+UuzfGwldB1ngoDEs7MrS6kKtQ=";
+        rev = "fc721dec25adfb0ea7fb1dcbc2bd05c6508599af";
+        hash = "sha256-EIzUCvE1L82L/+sjP4S5af1yfwetSD00Syob8agzgUM=";
       };
       nativeBuildInputs = [
         cmake
@@ -148,7 +148,7 @@ let
       '';
       meta = {
         description = "Pinned RTX 5090 Basalt inference engine for Qwen4 NVFP4";
-        homepage = "https://github.com/Maxrio9/basalt";
+        homepage = "https://github.com/jesdga95/basalt";
         license = lib.licenses.mit;
         platforms = [ "x86_64-linux" ];
         mainProgram = "basalt";
@@ -167,11 +167,41 @@ in
       ninfer = pkgs.callPackage ninferPackage { };
       basalt = pkgs.callPackage basaltPackage { };
       modelSwitch = inputs.dms-model-switcher.packages.${pkgs.stdenv.hostPlatform.system}.model-switch;
-      qwen4Model = pkgs.fetchurl {
-        name = "Qwen4-35B-A3B-NVFP4.basalt";
-        url = "https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/resolve/85d2c8607ef80f00d4f6e3a49c6d37ea695e0b1f/Qwen4-35B-A3B-NVFP4.basalt";
-        sha256 = "40f7b2c0449eef1bc0d4002776a88d307df57a3ed9e11b0bddf198e9a153dee9";
+      # The published Swift pack carries the stock RadixArk DFlash 2 drafter.
+      # Replace that section with quant-mind's Swift-fitted DFlash 2 drafter.
+      swiftModelBase = pkgs.fetchurl {
+        name = "Swift-Qwen4-35B-A3B-NVFP4.basalt";
+        url = "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-Basalt/resolve/58c4de83f56cf19a454239ab82dc116b0153cccf/Swift-Qwen4-35B-A3B-NVFP4.basalt";
+        sha256 = "e8b3afdd3494e4b6230fe15e627bda6fdac972787de7110701f55f3fce307052";
       };
+      swiftDflash2Config = pkgs.fetchurl {
+        name = "swift-qwen4-dflash2-config.json";
+        url = "https://huggingface.co/quant-mind/Swift-Qwen4-35B-A3B-Dflash2-Agent/resolve/5dcb183664c91f07c2ceeab8190d1a47d80e19f3/config.json";
+        sha256 = "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f";
+      };
+      swiftDflash2Weights = pkgs.fetchurl {
+        name = "swift-qwen4-dflash2-model.safetensors";
+        url = "https://huggingface.co/quant-mind/Swift-Qwen4-35B-A3B-Dflash2-Agent/resolve/5dcb183664c91f07c2ceeab8190d1a47d80e19f3/model.safetensors";
+        sha256 = "0aea4af218fe7d7ce29ec34a4e44e1adc3705f9d53cd366ba6b84e8023a5145e";
+      };
+      swiftDflash2 = pkgs.linkFarm "swift-qwen4-35b-dflash2" [
+        {
+          name = "config.json";
+          path = swiftDflash2Config;
+        }
+        {
+          name = "model.safetensors";
+          path = swiftDflash2Weights;
+        }
+      ];
+      swiftPackPython = pkgs.python3.withPackages (packages: [ packages.numpy ]);
+      swiftModel = pkgs.runCommand "Swift-Qwen4-35B-A3B-NVFP4-SwiftDFlash2.basalt" {
+        nativeBuildInputs = [ swiftPackPython ];
+      } ''
+        python3 ${basalt}/tools/convert/convert.py --splice ${swiftModelBase} \
+          --drafter ${swiftDflash2} --out swift.basalt --workers 4
+        mv swift.basalt $out
+      '';
       # PaddleOCR-VL still uses llama.cpp; NInfer remains the text-only server.
       llamaCpp =
         (pkgs.llama-cpp.override {
@@ -225,10 +255,10 @@ in
         "d /var/lib/llm/.cache/basalt 0750 llm llm -"
       ];
 
-      # Swift remains defined below for rollback, but only one large model may
-      # occupy the RTX 5090. Qwen4 is the active local text model.
+      # NInfer's Swift-1.5 remains defined below for rollback, but only one large
+      # model may occupy the RTX 5090. Swift-Qwen4 is the active local text model.
       systemd.services.basalt-qwen4 = {
-        description = "Qwen4 35B A3B NVFP4 DFlash2 Basalt server";
+        description = "Swift-Qwen4 35B A3B NVFP4 + Swift DFlash2 Basalt server";
         # Started explicitly through model-switch; Off persists across reboots.
         wantedBy = lib.mkForce [ ];
         wants = [ "nvidia-persistenced.service" ];
@@ -262,7 +292,7 @@ in
           PrivateNetwork = false;
           ExecStart = lib.concatStringsSep " " [
             "${basalt}/bin/basalt"
-            "serve --model ${qwen4Model}"
+            "serve --model ${swiftModel}"
             "--host 127.0.0.1 --port 8080 --alias qwen4-35b-a3b"
             "--allowed-host lukes-um790.tailb693f5.ts.net"
             "--gpu 0"
@@ -270,11 +300,11 @@ in
             "--resident-experts"
             "--kv int8 --kv-resident 20480"
             "--ple-io ram"
+            "--vision dynamic"
             "--prompt-cache 1"
             "--max-context 524288 --max-running 1"
             "--vram-reserve-mib 6144 --ram-reserve-mib 8192"
-            "--spec 8 --drafter dflash2-nvfp4"
-            "--exp df2_max_t=8,df2_solo_policy=0"
+            "--spec 8 --drafter dflash2"
           ];
           Restart = "on-failure";
           RestartSec = 10;
