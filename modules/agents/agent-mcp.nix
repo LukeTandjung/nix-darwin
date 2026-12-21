@@ -12,9 +12,9 @@ flake@{ inputs, ... }:
               default = true;
             };
             clients = mkOption {
-              type = types.listOf (types.enum [ "omp" "claude-code" "autolith" "delta" ]);
-              default = [ "omp" "claude-code" "autolith" "delta" ];
-              description = "Clients receiving this server or, for Delta, its CLI/setup guide.";
+              type = types.listOf (types.enum [ "omp" "autolith" ]);
+              default = [ "omp" "autolith" ];
+              description = "Clients receiving this server.";
             };
             package = mkOption {
               type = types.nullOr types.package;
@@ -159,12 +159,6 @@ flake@{ inputs, ... }:
             "-i"
             "ghcr.io/johannesbrandenburger/typst-mcp:latest"
           ];
-        };
-        notion = {
-          url = "https://mcp.notion.com/mcp";
-          # Autolith supports HTTP but has no MCP OAuth login flow. Delta requires
-          # manual Settings → MCP registration; Claude handles its own OAuth.
-          clients = [ "claude-code" "delta" ];
         };
       };
     };

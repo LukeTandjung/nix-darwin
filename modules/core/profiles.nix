@@ -19,7 +19,6 @@
     rclone
     spicetify
     sunbird
-    zed-editor
     helium-browser
     zsh
     git

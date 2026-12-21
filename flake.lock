@@ -252,26 +252,6 @@
         "type": "github"
       }
     },
-    "delta": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1792021230,
-        "narHash": "sha256-qT0ZdH+i4cK/4pMb+SxMneyPbOSYkwdp5QF8kkQrNBQ=",
-        "owner": "zed-industries",
-        "repo": "delta-nix",
-        "rev": "6091b4eb4a0d41ab2b23f039b991683a6181535f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "zed-industries",
-        "repo": "delta-nix",
-        "type": "github"
-      }
-    },
     "dfiles": {
       "inputs": {
         "dank-qml-common": "dank-qml-common_2",
@@ -847,7 +827,6 @@
       "inputs": {
         "autolith": "autolith",
         "dankMaterialShell": "dankMaterialShell",
-        "delta": "delta",
         "dfiles": "dfiles",
         "dgop": "dgop",
         "disko": "disko",

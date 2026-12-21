@@ -72,10 +72,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     autolith.url = "github:lambda-symbolics/autolith/v0.77.7";
-    delta = {
-      url = "github:zed-industries/delta-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     dgop = {
       url = "github:AvengeMedia/dgop";
       inputs.nixpkgs.follows = "nixpkgs";
