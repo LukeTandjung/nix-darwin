@@ -79,8 +79,7 @@
            :required-p nil
            :startup-timeout-seconds ${toString server.autolith.startupTimeoutSeconds}
            :tool-timeout-seconds ${toString server.autolith.toolTimeoutSeconds}
-           :approval :${server.autolith.approval}
-           :child-tools ${quotedList server.autolith.childTools}${
+           :approval :${server.autolith.approval}${
              lib.optionalString (
                server.autolith.approval == "read-only" && server.autolith.trustedReadOnlyTools != [ ]
              ) "\n :trusted-read-only-tools ${quotedList server.autolith.trustedReadOnlyTools}"

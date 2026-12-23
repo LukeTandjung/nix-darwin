@@ -26,7 +26,6 @@ let
           name,
           command,
           approval,
-          tools,
           trustedReadOnlyTools ? [ ],
           timeout ? 1800,
           transportExtra ? "",
@@ -45,8 +44,7 @@ let
            :required-p nil
            :startup-timeout-seconds 15
            :tool-timeout-seconds ${toString timeout}
-           :approval ${approvalKeyword approval}${trustedTools}
-           :child-tools (${quoteTools tools}))
+           :approval ${approvalKeyword approval}${trustedTools})
         '';
 
       endpointEnvironment = lib.optionalString (
@@ -57,7 +55,6 @@ let
         name = "paddle-ocr";
         command = "${paddleOcrPackage}/bin/autolith-paddle-ocr-mcp";
         approval = paddleOcrApproval;
-        tools = [ "paddle_ocr" ];
         trustedReadOnlyTools = [ "paddle_ocr" ];
         transportExtra = endpointEnvironment;
       });
@@ -202,7 +199,6 @@ in
             approval = lib.mkDefault cfg.paddleOcr.approval;
             startupTimeoutSeconds = lib.mkDefault 15;
             toolTimeoutSeconds = lib.mkDefault 1800;
-            childTools = lib.mkDefault [ "paddle_ocr" ];
             trustedReadOnlyTools = lib.mkDefault [ "paddle_ocr" ];
           };
         };

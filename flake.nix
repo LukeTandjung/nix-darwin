@@ -71,7 +71,7 @@
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    autolith.url = "github:lambda-symbolics/autolith/v0.77.7";
+    autolith.url = "github:lambda-symbolics/autolith/v0.77.8";
     dgop = {
       url = "github:AvengeMedia/dgop";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -50,10 +50,6 @@ flake@{ inputs, ... }:
               description = "HTTP header to parent variable containing the entire header value.";
             };
             autolith = {
-              childTools = mkOption {
-                type = types.listOf types.str;
-                default = [ ];
-              };
               trustedReadOnlyTools = mkOption {
                 type = types.listOf types.str;
                 default = [ ];
