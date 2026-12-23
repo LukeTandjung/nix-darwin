@@ -308,7 +308,7 @@
               flavour = "forever_classic";
               addons = [
                 "github:fitzforge/polestar"
-                "github:Questie/Questie"
+                "github:gusnino123/goonberg"
               ];
             }
           ];
