@@ -307,7 +307,7 @@
               addonDir = "Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns";
               flavour = "forever_classic";
               addons = [
-                "github:fitzforge/polestar"
+                "github:Polestar-Guides/polestar"
                 "github:gusnino123/goonberg"
               ];
             }
