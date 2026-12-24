@@ -10,12 +10,12 @@
     let
       inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux system;
       sunbirdLoader =
-        pkgs.runCommand "sunbird-loader-0.8.4"
+        pkgs.runCommand "sunbird-loader-0.8.7"
           {
-            version = "0.8.4";
+            version = "0.8.7";
             src = pkgs.fetchurl {
-              url = "https://github.com/sunbird-tools/sunbird/releases/download/v0.8.4/libphoenix-linux-x86_64.so";
-              hash = "sha256-bAcPPH0hHtsfo73ingSnN9QiH1eviJtCaqpDWYm1OU8=";
+              url = "https://github.com/sunbird-tools/sunbird/releases/download/v0.8.7/libphoenix-linux-x86_64.so";
+              hash = "sha256-1jDMrnetupFr+vohsyFXzsV6aSYYzQ1JDnBsc3xcq5w=";
             };
           }
           ''
