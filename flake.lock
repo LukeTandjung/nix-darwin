@@ -542,11 +542,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798116903,
-        "narHash": "sha256-p3lizxMYSzh7Szqx8U7ML8J30NoptPIB8ECjx3poA9k=",
+        "lastModified": 1798175087,
+        "narHash": "sha256-SPlsdWgU/firav5DNgEzkzMTtgwMLoNFGCiUvROa2tE=",
         "owner": "LukeTandjung",
         "repo": "gulix",
-        "rev": "70a8b1fd5ea0fd5f39b09f518664cb8ab4f27642",
+        "rev": "d13d3c1ac06ab31a968fcaf22599746ff46786cc",
         "type": "github"
       },
       "original": {
